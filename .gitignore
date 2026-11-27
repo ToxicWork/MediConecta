@@ -14,3 +14,6 @@ resultados-manual/
 # La clave del cifrado de columnas (ADR-0022) y su credential store nunca van al repositorio
 *clave*cifrado*
 *-cs.cs
+
+# Carpeta de entrega armada a partir de docs/ (se comparte fuera del repositorio)
+ENTREGA FINAL/
