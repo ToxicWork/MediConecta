@@ -56,7 +56,7 @@ la base. Todo esto lo prueba solo, en cada push, `prueba_e2e.py` y el resto de l
 **Qué decir:** el modelo está detrás de un gateway propio (Adapter), con timeout de 5 s, Circuit Breaker y fallback, como
 los otros sistemas externos. Nada de lo que devuelve llega al paciente sin validar, al modelo no le llegan datos
 personales y hay un límite de 10 consultas cada 10 minutos (ADR-0025). Lo prueban 55 pruebas unitarias y
-`prueba_ia.py` (25 verificaciones) en cada push.
+`prueba_ia.py` (22 verificaciones) en cada push.
 
 ## 2. Cómo lo probamos (5 minutos)
 

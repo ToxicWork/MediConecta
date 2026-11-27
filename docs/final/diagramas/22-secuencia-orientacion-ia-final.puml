@@ -1,0 +1,52 @@
+@startuml 22-secuencia-orientacion-ia-final
+!include _estilo.iuml
+title Orientación de especialidad con IA (HU-11, ADR-0025): gateway, validación de la salida y fallback · Entrega final
+autonumber
+
+actor "Paciente\n(Agenda o POST /api/v1/orientacion)" as PAC
+participant "AgendaBean /\nOrientacionResource" as WEB
+participant "ServicioDeOrientacion\n<<Stateless>> @RolesAllowed(PACIENTE)" as SRV
+participant "LimiteDeConsultasDeIa\n(10 cada 10 min)" as LIM
+participant "Orientador\n(negocio, sin SDK)" as ORI
+participant "SaneadorDeMotivo" as SAN
+participant "OrientacionGateway\n→ ClaudeOrientacionAdapter\n(timeout 5 s, sin reintentos,\nCircuit Breaker 3 fallas / 30 s)" as GW
+participant "Proveedor de IA\n(API de Anthropic o\nsimulador de externos.war)" as IA
+participant "OrientacionPorReglas\n(fallback)" as REG
+
+PAC -> WEB : motivo («me duele la rodilla al caminar»)
+WEB -> SRV : orientar(motivo)
+SRV -> SAN : sanear(motivo)
+note right : vacío o de más de 500\ncaracteres: 422 (no gasta\nuna consulta)
+SRV -> LIM : registrar(paciente)
+alt más de 10 consultas en 10 minutos
+  LIM --> PAC : 429 demasiadas_consultas + Retry-After
+end
+SRV -> ORI : orientar(motivo, especialidades de la cartilla)
+ORI -> SAN : sanear: emails, DNI y teléfonos reemplazados;\nsin las marcas del delimitador
+ORI -> SAN : ¿señales de emergencia? (dolor de pecho, falta de aire)
+ORI -> ORI : descarta especialidades con instrucciones\n(sólo letras y espacios, hasta 60)
+ORI -> GW : orientar(motivo saneado, especialidades)
+GW -> IA : messages.create: prompt de sistema con la marca secreta,\nmotivo delimitado como dato, salida estructurada (esquema JSON)
+
+alt el proveedor responde a tiempo
+  IA --> GW : {especialidad, explicacion, fueraDeDominio}
+  GW --> ORI : RespuestaDelModelo
+  alt especialidad fuera de la cartilla o aparece la marca del prompt
+    ORI -> REG : sugerir(motivo saneado)
+    REG --> ORI : especialidad por palabras clave (fuente REGLAS)
+  else fueraDeDominio (un poema, una consulta que no es de salud)
+    ORI -> ORI : ninguna especialidad (fuente IA)
+  else respuesta válida
+    ORI -> ORI : explicación larga, con enlaces, HTML o datos\npersonales: se reemplaza por un texto fijo
+  end
+else caído, lento (más de 5 s) o circuito abierto
+  GW --> ORI : IntegracionNoDisponibleException
+  ORI -> REG : sugerir(motivo saneado)
+  REG --> ORI : especialidad por palabras clave (fuente REGLAS)
+end
+
+ORI --> SRV : ResultadoOrientacion(especialidad, explicación,\nfuente IA o REGLAS, emergencia)
+SRV --> WEB : resultado + profesionales de esa especialidad
+WEB --> PAC : sugerencia con su fuente, aviso de que no es un diagnóstico,\n107 si hay señales de emergencia; un profesional ya elegido
+note over SRV, IA : Al log van sólo la fuente y la demora: ni el motivo ni la respuesta.\nLa clave del proveedor (ANTHROPIC_API_KEY) existe sólo en el entorno del servidor.
+@enduml

@@ -25,26 +25,30 @@ git push
 
 Ese commit es la firma: queda en el historial quién revisó qué y cuándo.
 
-## Parte 1 — Dominio, negocio y unitarias (integrante: ________)
+## Parte 1 — Dominio, negocio y unitarias (integrante: Máximo Bonarrico)
 
 - [ ] `src/test/java/.../modelo/` (6 clases): State del turno, bloqueo por intentos, historia clínica, sala,
       reintegro pendiente y registros del dominio.
-- [ ] `src/test/java/.../negocio/` (26 clases, incluidas `catalogo`, `copago`, `dto`, `factory` y `validacion`):
-      reserva, confirmación, cancelación, pagos, compensación, reintegros, historia clínica, ficha (Decorator) y
-      usuarios.
+- [ ] `src/test/java/.../negocio/` (26 clases, incluidas `catalogo`, `copago`, `dto`, `factory` y `validacion`,
+      sin contar `orientacion`): reserva, confirmación, cancelación, pagos, compensación, reintegros, historia
+      clínica, ficha (Decorator) y usuarios.
 - [ ] Mutación: el reporte de PIT de la última corrida (artefacto del pipeline) y los mutantes que sobreviven.
 
-## Parte 2 — API, seguridad e integración (integrante: ________)
+## Parte 2 — API, seguridad, integración e IA (integrante: Sergio Casanova)
 
 - [ ] `src/test/java/.../api/`, `.../seguridad/`, `.../integracion/`, `.../mensajeria/`, `.../notificaciones/` y
-      `.../web/` (20 clases): JWT, revocación, cifrado AES-GCM, PBKDF2, mapeo de errores, Circuit Breaker,
-      eventos sin datos clínicos, sesión vencida y conversación de turnos.
+      `.../web/` (23 clases): JWT, revocación, cifrado AES-GCM, PBKDF2, mapeo de errores, Circuit Breaker,
+      timeout del legado sin reintento (`RespuestaDemoradaTest`), prompt de la IA, eventos sin datos clínicos,
+      sesión vencida y conversación de turnos.
+- [ ] Orientación con IA (HU-11): `negocio/orientacion/` (4 clases: `OrientadorTest`, `SaneadorDeMotivoTest`,
+      `OrientacionPorReglasTest` y `LimiteDeConsultasTest`) y `negocio/ServicioDeOrientacionTest`; de punta a punta,
+      `pruebas/prueba_ia.py` (inyección de prompt, modelo comprometido, proveedor caído o lento, límite).
 - [ ] `src/it/java/` (4 clases): `RepositoriosIT`, `ConsumidoresDeMensajesIT`, `CompensacionIT` y
       `ApiRestAssuredIT`.
 - [ ] `pruebas/prueba_contrato_api.py`, `prueba_contrato_wsdl.py`, `prueba_seguridad.py`, `prueba_inyeccion.py`,
       `prueba_permisos_broker.py` y `prueba_datos_protegidos.py`.
 
-## Parte 3 — Punta a punta, no funcionales y manuales (integrante: ________)
+## Parte 3 — Punta a punta, no funcionales y manuales (integrante: Agustín Bodas)
 
 - [ ] `pruebas/prueba_e2e.py`, `prueba_entrega4.py`, `prueba_cancelacion.py`, `prueba_defectos.py`,
       `prueba_hold_vence.py`, `prueba_broker.py` y `prueba_monitor.py`.

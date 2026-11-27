@@ -199,20 +199,20 @@ partes.append('<section class="salto"><h1 id="guia">Guía para la corrección</h
 # 1. Plan
 niveles = [
     ["Unitario", "JUnit 5 y Mockito; JaCoCo; PIT (mutación del dominio)", "Reglas del dominio y de los servicios EJB, sin contenedor", "%d pruebas en %d clases" % (R["junit"]["pruebas"], R["junit"]["clases"])],
-    ["Integración", "Arquillian (contenedor remoto) dentro del WildFly del pipeline, con su PostgreSQL y su broker Artemis; además, las suites de punta a punta", "Repositorios (JPA sobre PostgreSQL, cifrado de columnas, idempotencia) y consumidores de mensajes (los MDB de la aplicación con el evento real), SOAP y REST externos", "RepositoriosIT y ConsumidoresDeMensajesIT (src/it/java, mvn -P integracion verify), sin mocks"],
-    ["Contrato", "prueba_contrato_api.py contra el OpenAPI; ApiRestAssuredIT (REST Assured): éxito y error por endpoint; prueba_contrato_wsdl.py contra el WSDL del cliente", "Cada respuesta documentada de la API REST; operaciones, tipos y enumeraciones del servicio SOAP", "29 de 30 respuestas; el WSDL publicado por el legado coincide campo por campo con el contrato"],
+    ["Integración", "Arquillian (contenedor remoto) dentro del WildFly del pipeline, con su PostgreSQL y su broker Artemis; además, las suites de punta a punta", "Repositorios (JPA sobre PostgreSQL, cifrado de columnas, idempotencia) y consumidores de mensajes (los MDB de la aplicación con el evento real), SOAP y REST externos", "RepositoriosIT, ConsumidoresDeMensajesIT, CompensacionIT y ApiRestAssuredIT (src/it/java, mvn -P integracion verify), sin mocks"],
+    ["Contrato", "prueba_contrato_api.py contra el OpenAPI; ApiRestAssuredIT (REST Assured): éxito y error por endpoint; prueba_contrato_wsdl.py contra el WSDL del cliente", "Cada respuesta documentada de la API REST; operaciones, tipos y enumeraciones del servicio SOAP", "35 de 36 respuestas; el WSDL publicado por el legado coincide campo por campo con el contrato"],
     ["E2E", "Playwright (Python) con Chrome, en el pipeline", "Flujos completos de los tres roles, defectos y seguridad", "%d suites" % R["e2e"]["suites"]],
-    ["No funcional", "k6 (carga), OWASP ZAP (seguridad), axe-core (accesibilidad), prueba responsive, gitleaks y Trivy", "Rendimiento, vulnerabilidades, WCAG 2.2 AA, diseño a 360/768/1280 px, secretos y dependencias", "Todas en el pipeline"],
+    ["No funcional", "k6 (carga), OWASP ZAP (seguridad), axe-core y Lighthouse (accesibilidad), prueba responsive, gitleaks, Trivy y OWASP Dependency-Check", "Rendimiento, vulnerabilidades, WCAG 2.2 AA, diseño a 360/768/1280 px, secretos y dependencias", "En el pipeline, salvo Lighthouse (prueba_accesibilidad.py con LIGHTHOUSE definida, corrida local)"],
     ["Manual", "Exploratoria guiada; tarea del manual de usuario", "Lo que el docente prueba sin guion", "Charters en la sección 3"],
 ]
 entornos = [["Pipeline (evidencia de este informe)", "GitHub Actions, ubuntu-24.04: WildFly 41.0.0 (zip de Maven Central con checksum), PostgreSQL de la imagen, Google Chrome, Java 25, Python 3.12. Usuarios de demo creados por la propia aplicación; contraseñas al azar por corrida"],
-            ["Desarrollo (Windows y macOS)", "WildFly 41 con standalone-full, base en Supabase (PostgreSQL), sistemas externos simulados (externos.war)"],
-            ["Demostración en clase", "El entorno de desarrollo de un integrante con los datos de demo (SETUP.md), contra Supabase por los datos móviles de un celular, porque la red de la facultad bloquea Supabase (ya se hizo así en una entrega anterior). Aclaración: la presentación del 16/11 decía que la demo también corría con un PostgreSQL local; no se preparó, y la demo no depende de eso"]]
+            ["Desarrollo (Windows y macOS)", "WildFly 41 con standalone-full, base en Supabase (PostgreSQL) o en un PostgreSQL propio (SETUP 1.1), sistemas externos simulados (externos.war), incluido el proveedor de IA"],
+            ["Demostración en clase", "El entorno de desarrollo de un integrante con los datos de demo (SETUP.md), contra Supabase por los datos móviles de un celular, porque la red de la facultad bloquea Supabase (ya se hizo así en una entrega anterior). Alternativa si Supabase no responde: un PostgreSQL propio con una clave nueva (SETUP 1.1, probado el 27/11 en Windows con un WildFly recién bajado). La orientación con IA usa el simulador; con ANTHROPIC_API_KEY en el servidor, el modelo real"]]
 riesgos = [
     ["R-01", "Dos operaciones simultáneas sobre un turno (doble reserva, doble cancelación)", "Alta", "Alto", "CP-05, CP-20, CP-46, CP-92 (D-45)"],
     ["R-02", "Pérdida de mensajes si el broker o un suscriptor se cae", "Media", "Alto", "CP-14, CP-35, CP-23"],
     ["R-03", "El legado de la obra social caído, lento o con Fault", "Alta", "Alto", "CP-09, CP-10, CP-13, CP-72"],
-    ["R-04", "La pasarela falla durante el cobro o el reintegro", "Media", "Alto", "CP-07, CP-11, CP-23, CP-93 (D-06 y D-41 resueltos en la rama)"],
+    ["R-04", "La pasarela falla durante el cobro o el reintegro", "Media", "Alto", "CP-07, CP-11, CP-23, CP-93 (D-06 y D-41 resueltos)"],
     ["R-05", "Acceso a datos clínicos ajenos (BOLA) o de otro rol (BFLA)", "Media", "Alto", "CP-18, CP-27, CP-36, CP-43, CP-64"],
     ["R-06", "Fuerza bruta, inyección o token robado", "Media", "Alto", "CP-47, CP-49, CP-55, CP-56, CP-58"],
     ["R-07", "Datos personales o de salud en logs y mensajes", "Baja", "Alto", "CP-54, CP-67"],
@@ -220,25 +220,33 @@ riesgos = [
     ["R-09", "Pantallas lentas con volumen real (N+1)", "Media", "Medio", "CP-45, CP-79"],
     ["R-10", "Sesión o conversación vencida que rompe la pantalla", "Media", "Medio", "CP-04, CP-62 (D-43), CP-92 (D-46)"],
     ["R-11", "Pruebas inestables que esconden defectos", "Media", "Medio", "CP-83 y tres corridas idénticas"],
-    ["R-12", "Base de Supabase pausada o bloqueada por la red el día de la demo", "Media", "Alto", "Lista de control previa (D-11); el pipeline no depende de Supabase"],
+    ["R-12", "Base de Supabase pausada o bloqueada por la red el día de la demo", "Media", "Alto", "Lista de control previa (D-11); el pipeline no depende de Supabase; PostgreSQL propio (SETUP 1.1)"],
+    ["R-13", "Proveedor de IA caído, lento o comprometido (respuesta inventada, instrucciones o enlaces)", "Media", "Alto", "CP-98, CP-99, CP-100: timeout de 5 s, circuit breaker, validación de la salida y fallback"],
+    ["R-14", "Datos personales o de salud enviados al proveedor de IA (Ley 25.326)", "Media", "Alto", "CP-100: saneamiento de email, DNI y teléfono antes de enviar el motivo"],
 ]
 partes.append('<section class="salto"><h1 id="plan">1. Plan y estrategia de pruebas</h1><h2 id="alcance">Alcance y fuera de alcance</h2>' +
-    p("Alcance: las diez historias de usuario comprometidas (HU-01 a HU-10) con sus criterios; la telemedicina y la administración "
-      "(pagos, turnos, usuarios, desbloqueo); las integraciones con el legado SOAP de la obra social, la pasarela de pagos y el proveedor "
-      "de videoconsultas (REST), y la mensajería (tópico de turnos y cola de autorizaciones); la API REST versionada; y los criterios de "
-      "seguridad SEC del diseño.") +
-    p("Fuera de alcance: Mercado Pago real (la pasarela es un simulador), una aplicación móvil (no hay), la funcionalidad de IA dentro del "
-      "sistema (MediConecta no la tiene; consulta pendiente con la cátedra) y el arranque con contenedores o con un único comando (la "
-      "cátedra respondió el 18/11 que no se exige).") +
+    p("Alcance: las once historias de usuario (HU-01 a HU-11) con sus criterios, incluida la orientación de especialidad con IA "
+      "(HU-11); la telemedicina y la administración (pagos, turnos, usuarios, desbloqueo); las integraciones con el legado SOAP de la "
+      "obra social, la pasarela de pagos, el proveedor de videoconsultas y el proveedor de IA (REST), y la mensajería (tópico de turnos "
+      "y cola de autorizaciones); la API REST versionada; los criterios de seguridad SEC del diseño y los de IA de la sección 8.3 de "
+      "los criterios.") +
+    p("Fuera de alcance: Mercado Pago real (la pasarela es un simulador y Mercado Pago no está en el diseño: Won't), una aplicación "
+      "móvil (no hay) y el arranque con contenedores o con un único comando (la cátedra respondió que no se exige; el README lo aclara). "
+      "Tampoco se evalúa la calidad clínica de las sugerencias de la IA: se prueba que sugiera sólo especialidades de la cartilla, "
+      "nunca un remedio ni un diagnóstico.") +
     '<h2 id="niveles">Niveles, herramientas y entornos</h2>' +
     T("Niveles de prueba", ["Nivel", "Herramientas", "Qué cubre", "Estado"], niveles, ["13%", "30%", "32%", None]) +
     T("Entornos", ["Entorno", "Composición"], entornos, ["28%", None]) +
     '<h2 id="datos">Datos de prueba</h2>' +
     p("Los usuarios de demo (Dra. Ana Lopez, profesional; Juan Perez, paciente con OSDE 210; Carla Admin, administrativa) los crea "
-      "<span class=\"mono\">pruebas/sembrar_usuarios_demo.py</span> a través de la propia aplicación. Cada suite crea sus propios pacientes "
+      "<span class=\"mono\">pruebas/sembrar_usuarios_demo.py</span> a través de la propia aplicación, junto con tres profesionales más (Dr. Martin Gomez, "
+      "Traumatología; Dra. Laura Diaz, Dermatología; Dr. Pablo Ruiz, Clínica médica) para que la orientación con IA tenga "
+      "especialidades para sugerir. Cada suite crea sus propios pacientes "
       "con emails al azar y usa horarios relativos a la fecha de la corrida, de 5 en 5 minutos y en rangos de días distintos para no chocar "
       "entre sí. La consola de los sistemas externos (<span class=\"mono\">/externos</span>) pone cada sistema en línea, caído o lento y "
-      "decide la respuesta de las autorizaciones. Las tarjetas son de prueba del simulador.") +
+      "decide la respuesta de las autorizaciones; el proveedor de IA, además, se pone «Malicioso» (devuelve una especialidad "
+      "inventada, sus instrucciones y un enlace). Las tarjetas son de prueba del simulador: una con el vencimiento en el pasado "
+      "se rechaza, como en un procesador real.") +
     '<h2 id="criterios-es">Criterios de entrada y de salida</h2>' +
     lista(["Entrada: compila y pasan las pruebas unitarias; la aplicación y los sistemas externos despliegan; los usuarios de demo existen.",
            "Salida: 0 defectos bloqueantes o críticos abiertos; como máximo 3 mayores abiertos, con alternativa documentada; 100 % de las HU "
@@ -248,8 +256,10 @@ partes.append('<section class="salto"><h1 id="plan">1. Plan y estrategia de prue
     '<h2 id="riesgos">Riesgos priorizados</h2>' +
     T("Riesgos de producto: probabilidad, impacto y casos que los cubren", ["Id", "Riesgo", "Probabilidad", "Impacto", "Cubierto por"], riesgos,
       ["7%", "45%", "12%", "10%", None], nota="El nivel combina probabilidad e impacto (matriz de 3 × 3); los de impacto alto y probabilidad media o alta tienen al menos una prueba de falla en el pipeline.") +
-    p("Rol del QA: el equipo designará al responsable antes de la entrega; hasta entonces los casos y defectos del tablero figuran sin "
-      "responsable asignado. Cualquier integrante puede explicar cualquier prueba.") + "</section>")
+    p("Rol del QA: Sergio Casanova es el responsable de calidad: mantiene este documento, el tablero de casos y defectos y la "
+      "corrida de cierre. Las pruebas se reparten por área: Agustín Bodas, integraciones, mensajería, resiliencia, telemedicina y "
+      "pagos (eje C); Sergio Casanova, seguridad, IA y documentación (ejes D y E); Máximo Bonarrico, flujo de turnos, pantallas, "
+      "unitarias, manual y accesibilidad (ejes A y B). Cualquier integrante puede explicar cualquier prueba.") + "</section>")
 
 # 2. Historias y trazabilidad
 filas_hu = []
@@ -326,9 +336,9 @@ filas_def = [["<b>%s</b>" % d["id"], e(d["titulo"]), "%s<br>%s" % (d["severidad"
 resumen = Counter(d["estado"] for d in DEFECTOS)
 partes.append('<section class="salto"><h1 id="defectos">5. Registro de defectos</h1>' +
     p("%d defectos registrados: %s. Abiertos o aceptados con alternativa: %d, de los cuales %d mayores (%s; máximo admitido: 3 con "
-      "alternativa documentada) y %d bloqueantes o críticos. Severidades según la sección 9 de los criterios. Los D-13 a D-43 tienen tarjeta "
-      "en el tablero; los D-01 a D-12, del informe del 14/11 y del 16/11, también se cargaron. En el informe del 16/11, D-13 y D-14 "
-      "designaban otros dos pendientes, que acá pasan a D-41 y D-42 para no repetir identificadores." % (
+      "alternativa documentada) y %d bloqueantes o críticos. Severidades según la sección 9 de los criterios. Todos tienen tarjeta "
+      "en el tablero, con su estado, HU y responsable. En el informe del 16/11, D-13 y D-14 designaban otros dos pendientes, que "
+      "acá pasan a D-41 y D-42 para no repetir identificadores." % (
           len(DEFECTOS), ", ".join("%d %s" % (n, k.lower()) for k, n in resumen.items()), len(abiertos), len(mayores_abiertos),
           ", ".join(d["id"] for d in mayores_abiertos), len(criticos_abiertos))) +
     T("Registro de defectos", ["Id", "Defecto", "Severidad y prioridad", "HU", "Pasos para reproducir", "Esperado y obtenido", "Evidencia", "Estado y causa raíz"],
@@ -353,7 +363,9 @@ partes.append('<section class="salto"><h1 id="ia">7. Declaración y plan de uso 
     p(e(R["ia"]["firma"])) +
     "<h2>Plan de IA por usar</h2>" + T("Plan de IA: objetivo medible y riesgo que controla", ["Uso", "Objetivo medible", "Riesgo que controla"],
                                          [[e(x) for x in fila] for fila in R["ia"]["plan"]], ["30%", "35%", None]) +
-    p(e(R["ia"]["funcionalidad"])) + "</section>")
+    "<h2>Funcionalidad de IA del sistema (8.3)</h2>" + p(e(R["ia"]["funcionalidad"])) +
+    (T("Casos de la funcionalidad de IA: entrada, salida esperada y criterio", ["Tipo de caso", "Entrada", "Salida esperada", "Criterio de aceptación", "Caso"],
+       [[e(x) for x in fila] for fila in R["ia"]["casos_8_3"]], ["15%", "22%", "26%", "27%", "10%"]) if R["ia"].get("casos_8_3") else "") + "</section>")
 
 # 8. Lecciones
 partes.append('<section class="salto"><h1 id="lecciones">8. Lecciones aprendidas</h1>' +

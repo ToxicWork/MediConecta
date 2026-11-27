@@ -77,6 +77,6 @@ riesgos propios (OWASP Top 10 para aplicaciones con LLM):
 - **Pruebas:**
   - Unitarias: `OrientadorTest`, `SaneadorDeMotivoTest`, `OrientacionPorReglasTest`, `LimiteDeConsultasTest`,
     `ServicioDeOrientacionTest`, `PromptDeOrientacionTest` y `MapeadorOrientacionTest`.
-  - De punta a punta: `pruebas/prueba_ia.py`, con 25 verificaciones (acceso, camino feliz, fuera de dominio, pedidos
+  - De punta a punta: `pruebas/prueba_ia.py`, con 22 verificaciones (acceso, camino feliz, fuera de dominio, pedidos
     peligrosos, emergencia, inyección directa, modelo comprometido, proveedor caído y lento, pantalla y límite).
   - De contrato: el endpoint está en `prueba_contrato_api.py` y en `ApiRestAssuredIT`.

@@ -188,7 +188,7 @@ defectos D-01, D-02, D-04, D-07 y D-09 del informe del 16/11.
     emergencia avisan que se llame al 107; 10 consultas cada 10 minutos por paciente (429).
   - **Fallback** por palabras clave si el modelo falla o su respuesta no pasa los controles: el paciente siempre recibe
     una sugerencia y ve de dónde salió.
-  - Pruebas: 55 unitarias, [`pruebas/prueba_ia.py`](pruebas/prueba_ia.py) (25 verificaciones) y el endpoint en las
+  - Pruebas: 63 unitarias, [`pruebas/prueba_ia.py`](pruebas/prueba_ia.py) (22 verificaciones) y el endpoint en las
     pruebas de contrato y de REST Assured.
 - **Legado lento:** un timeout de lectura del SOAP ya no se reintenta. Con la obra social en «Lenta», el fallback llega
   a los 3,3 s (antes, 6,5 s); lo mide el escenario G1 de `prueba_entrega4.py`.

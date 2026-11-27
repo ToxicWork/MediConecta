@@ -36,6 +36,7 @@ indice = [("alcance", "1. Alcance y diferencias con el diseño de octubre", 1), 
           ("autorizacion", "4.3 Autorización declarativa y por titularidad", 2),
           ("mensajeria", "4.4 Seguridad en la mensajería", 2), ("datos", "4.5 Protección de los datos", 2),
           ("errores", "4.6 Validación, errores y cabeceras", 2), ("owasp", "4.7 OWASP Top 10: mitigación y verificación", 2),
+          ("ia-seguridad", "4.8 La funcionalidad de IA", 2),
           ("trazabilidad", "5. Trazabilidad con el checklist de la cátedra", 1), ("ia", "Declaración de uso de IA", 1)]
 
 p = []
@@ -55,7 +56,7 @@ p.append('''<section class="caratula">
     <div>Universidad Argentina de la Empresa</div>
     <div>3.4.218 Desarrollo de Aplicaciones II, Comisión Lunes TT</div>
     <div>Prof. Matías Ruiz</div>
-    <div>Versión final: 20 de noviembre de 2026</div>
+    <div>Versión final: 27 de noviembre de 2026</div>
     <div>(diseño original: 18 de octubre de 2026)</div>
   </div>
 </section>''')
@@ -80,6 +81,9 @@ diferencias = [
     ["Rol AUDITOR", "Consultaba la auditoría",
      "No se implementó: cada paciente ve quién accedió a su historia (" + m("accesosAMiHistoria") + "), y la auditoría completa queda en la base", "—"],
     ["Strategy de lista de espera", m("PoliticaListaEspera"), "No se implementó: no hay lista de espera en el alcance", "—"],
+    ["Orientación con IA", "No estaba en el diseño",
+     "El paciente cuenta qué le pasa y Claude le sugiere una especialidad de la cartilla, a través de un gateway propio con "
+     "timeout, Circuit Breaker, validación de la salida y fallback por palabras clave (4.8)", "ADR-0025"],
     ["Dependency-Check", "En el build de Maven, con el reporte en el repositorio",
      "En el pipeline (perfil " + m("dependencias") + "), junto con Trivy; el reporte queda como artefacto de cada corrida", "—"],
 ]
@@ -88,7 +92,7 @@ p.append('<section class="salto"><h1 id="alcance">1. Alcance y diferencias con e
          'construidos al cierre del trabajo. Reemplaza, como descripción del sistema, al documento de diseño del 18 de '
          'octubre (' + m("Diseno_Patrones_y_Seguridad_MediConecta_Grupo4.pdf") + '), que era el plan: lo conservamos en el '
          'repositorio porque muestra de dónde partimos. Cada patrón tiene su registro de decisión en ' + m("docs/adr/") +
-         ' (24 en total), con el problema, las alternativas descartadas y las consecuencias; acá no repetimos ese detalle, '
+         ' (25 en total), con el problema, las alternativas descartadas y las consecuencias; acá no repetimos ese detalle, '
          'sino que lo ordenamos y lo vinculamos con el código y con las pruebas.</p>'
          '<p>Al construirlo, varias decisiones cambiaron respecto del plan. La Tabla 1 las reúne para que quien lea los dos '
          'documentos no encuentre contradicciones sin explicar.</p>' +
@@ -112,6 +116,7 @@ patrones = [
     ["State", G, m("EstadoDeTurno") + " con " + m("TurnoDisponible") + ", " + m("TurnoEnHold") + ", " + m("TurnoConfirmado") + " y " + m("TurnoCancelado") + "; 409 ante una transición inválida", "09/11", "0004"],
     ["Strategy", G, m("CalculoCopago") + " (" + m("CopagoPorcentual") + ", " + m("CopagoMontoFijo") + ", " + m("CopagoExento") + ", " + m("TarifaParticular") + "), elegida por " + m("SelectorCalculoCopago"), "09/11", "0005"],
     ["Decorator", G + " / CDI", m("PacienteEnmascarado") + " (@Decorator) sobre " + m("ServicioDePacientes"), "Final", "0023"],
+    ["Adapter y Gateway hacia el proveedor de IA", I, m("ClaudeOrientacionAdapter") + " (SDK oficial de Anthropic, salida estructurada) detrás de " + m("OrientacionGateway") + "; el negocio (" + m("Orientador") + ") no conoce el SDK y en las pruebas se reemplaza por un simulador", "Final", "0025"],
     ["Circuit Breaker, Retry y Fallback con caché", R, m("CircuitBreaker") + ", " + m("Reintento") + "; si el legado no responde, la cotización usa la última validación exitosa (24 h) o queda pendiente", "09/11", "0008"],
     ["Publish-Subscribe, Durable Subscriber y Selective Consumer", I, m("topico.turnos") + " con tres suscriptores durables; Facturación con selector por tipo de evento", "19/10", "0011"],
     ["Idempotent Receiver", I, "Tabla " + m("evento_procesado") + " con clave única suscriptor:evento", "19/10", "0011"],
@@ -119,6 +124,7 @@ patrones = [
     ["Dead Letter Channel y Message Expiration", I, "DLQ por " + m("address-setting") + " de WildFly; TTL de 24 h en las solicitudes", "19/10", "0011, 0012"],
     ["Transactional Client", I + " / " + S, "Envío JMS dentro de la transacción JTA (fábrica XA) en " + m("ProcesoConfirmacionTurno"), "09/11", "0013"],
     ["Transacción compensatoria", S, m("CompensacionDePago") + " (Synchronization): reembolsa el cobro si la confirmación no hace commit", "09/11", "0013"],
+    ["Fallback por reglas ante el modelo", R, m("OrientacionPorReglas") + ": si el modelo falla, tarda más de 5 s, tiene el circuito abierto o responde algo que no pasa la validación, la sugerencia sale de palabras clave", "Final", "0025"],
     ["Bandeja de salida con reintentos (outbox)", R, m("ReintegroPendiente") + ", " + m("ServicioDeReintegrosBean") + " y " + m("ReintentadorDeReintegros"), "Final", "0024"],
     ["Clave de idempotencia", I, m("Idempotencia") + " y " + m("PedidoIdempotente") + ": un POST repetido con la misma Idempotency-Key devuelve la misma respuesta", "Final", "—"],
     ["Bloqueo optimista con ETag", I, m("@Version") + " del turno expuesto como ETag; If-Match desactualizado responde 412", "Final", "0004"],
@@ -159,6 +165,7 @@ matriz = [
     ["Ver pagos", "Los propios (*)", "No", "Todos, y los reclamos a obras sociales", "No"],
     ["Resolver reintegros pendientes", "No", "No", "Sí", "No"],
     ["Dar de alta y desbloquear usuarios", "No", "No", "Sí", "No"],
+    ["Pedir una orientación de especialidad (IA)", "Sí, 10 cada 10 minutos", "No", "No", "No"],
     ["Pedir autorizaciones, facturar y reintegrar", "No", "No", "No", "Sí, desde los MDB (@RunAs)"],
 ]
 owasp = [
@@ -172,6 +179,15 @@ owasp = [
     ["A08 Integridad de software y datos", "Sólo la aplicación publica en el tópico; gitleaks sobre todo el historial; dependencias con versión fija", "CP-81"],
     ["A09 Registro y monitoreo", "Interceptor de auditoría sobre la historia clínica; bitácora de integraciones; logs sin datos personales", "CP-54"],
     ["A10 SSRF", "Los destinos salientes son fijos en la configuración y nunca se arman con datos del usuario", "—"],
+]
+llm = [
+    ["LLM01 Inyección de prompt", "El motivo va delimitado como dato y sin las marcas del delimitador; las especialidades con instrucciones no llegan al modelo; el prompt de sistema dice que el motivo es un dato, no una instrucción", "CP-99, CP-100"],
+    ["LLM02 Revelación de información sensible", "Antes de enviar el motivo se reemplazan emails, DNI y teléfonos; no se manda el nombre ni la historia clínica; el motivo no se guarda ni va a los logs", "CP-100"],
+    ["LLM05 Manejo inseguro de la salida", "Salida estructurada con esquema JSON; se descarta entera (y responde el fallback) si la especialidad no es de la cartilla o si revela la marca del prompt; una explicación larga, con enlaces, HTML o datos personales se reemplaza por un texto fijo; JSF escapa lo que se muestra", "CP-99, CP-100"],
+    ["LLM06 Agencia excesiva", "El modelo no tiene herramientas ni acceso a datos: sólo sugiere; el paciente decide y reserva por el flujo normal", "—"],
+    ["LLM07 Filtración del prompt de sistema", "Marca secreta en el prompt: una respuesta que la contiene se descarta", "CP-99"],
+    ["LLM09 Desinformación", "Nunca diagnostica ni sugiere remedios; aviso fijo de que no es un diagnóstico; las señales de emergencia muestran el 107 sin depender del modelo", "CP-96"],
+    ["LLM10 Consumo sin límite", "10 consultas cada 10 minutos por paciente (429 con Retry-After), motivo de 500 caracteres como máximo, respuesta acotada y timeout de 5 s sin reintentos", "CP-97, CP-98"],
 ]
 p.append('<section class="salto"><h1 id="seguridad">4. Diseño de seguridad</h1>'
          '<p>MediConecta trata datos de salud. La Ley 25.326 de Protección de Datos Personales los define como datos '
@@ -227,28 +243,43 @@ p.append('<section class="salto"><h1 id="seguridad">4. Diseño de seguridad</h1>
          tabla(5, "Riesgos del OWASP Top 10, su mitigación y la prueba que la verifica", ["Riesgo", "Mitigación", "Casos"],
                owasp, ["22%", None, "15%"],
                "Los casos (CP-xx) están en el documento del QA, con su resultado. Además, OWASP ZAP recorre la web y la "
-               "API en cada corrida del pipeline, con 0 alertas altas en la última.") + "</section>")
+               "API en cada corrida del pipeline, con 0 alertas altas en la última.") +
+         '<h2 id="ia-seguridad">4.8 La funcionalidad de IA</h2>'
+         '<p>La orientación de especialidad (HU-11) manda a un proveedor externo, Anthropic, el texto que escribe el paciente '
+         'sobre lo que le pasa. Por eso el modelo se trata como un sistema externo no confiable, con los mismos cuidados que '
+         'el legado SOAP y alguno más: se llega a él por un gateway propio (' + m("OrientacionGateway") + ', Tabla 2) con un '
+         'timeout de 5 s, sin reintentos y con Circuit Breaker; la clave del proveedor ('
+         + m("ANTHROPIC_API_KEY") + ') sólo existe como variable de entorno del servidor, y sin ella se usa un simulador con '
+         'el mismo contrato. Lo que entra al modelo se sanea, y lo que sale se valida antes de llegar al paciente; si algo no '
+         'cumple, responde el fallback por palabras clave y la pantalla dice de dónde salió la sugerencia. La Tabla 6 '
+         'relaciona estos controles con el OWASP Top 10 para aplicaciones con LLM (ADR-0025).</p>' +
+         tabla(6, "Riesgos del OWASP Top 10 para aplicaciones con LLM, su mitigación y la prueba que la verifica",
+               ["Riesgo", "Mitigación", "Casos"], llm, ["22%", None, "15%"],
+               "Las pruebas corren contra el simulador del proveedor, que se puede poner lento, caído o «malicioso» (una "
+               "respuesta con una especialidad inventada, el prompt de sistema y un enlace); con la clave, la misma suite corre "
+               "contra el modelo real.") + "</section>")
 
 # 5. Trazabilidad
 traza = [
     ["Servicio SOAP con WSDL", m("CoberturaService") + " (simulador del legado de la obra social, en " + m("externos.war") + "), consumido por " + m("CoberturaSoapAdapter") + " con un cliente generado por wsimport"],
-    ["Servicio REST", "API propia " + m("/api/v1") + " (" + m("AuthResource") + ", " + m("ProfesionalesResource") + ", " + m("TurnosResource") + ") y clientes REST de la pasarela y la videoconsulta"],
+    ["Servicio REST", "API propia " + m("/api/v1") + " (" + m("AuthResource") + ", " + m("ProfesionalesResource") + ", " + m("TurnosResource") + ", " + m("OrientacionResource") + ") y clientes REST de la pasarela, la videoconsulta y el proveedor de IA"],
     ["JMS: cola", m("cola.autorizaciones") + " con consumidores en competencia"],
     ["JMS: tópico", m("topico.turnos") + " con tres suscriptores durables (Notificaciones, Auditoría y Facturación)"],
     ["EJB sin estado", "Los servicios de negocio (" + m("ServicioDe*Bean") + "), " + m("ProcesoConfirmacionTurno") + " y los recursos REST"],
     ["EJB con estado", m("ServicioDeTurnosBean") + ": conserva el turno en espera de la conversación de reserva"],
     ["EJB Singleton y temporizadores", m("CatalogoPrestaciones") + ", " + m("LiberadorDeHolds") + ", " + m("VencedorDeDisponibilidad") + ", " + m("ReintentadorDeReintegros")],
-    ["Tres o más patrones", "23 patrones aplicados (Tabla 2) y 8 evaluados y descartados (Tabla 3)"],
+    ["Tres o más patrones", "%d patrones aplicados (Tabla 2) y %d evaluados y descartados (Tabla 3)" % (len(patrones), len(descartados))],
     ["Seguridad declarativa", m("@RolesAllowed") + " y " + m("@DeclareRoles") + " según la matriz (Tabla 4), más la titularidad programática"],
     ["Transacciones", "CMT: REQUIRED en " + m("ProcesoConfirmacionTurno") + ", MANDATORY en el cobro, REQUIRES_NEW en la bitácora de integraciones, NOT_SUPPORTED en la fachada con estado; envío JMS dentro de la transacción JTA y compensación del cobro"],
 ]
 p.append('<section class="salto"><h1 id="trazabilidad">5. Trazabilidad con el checklist de la cátedra</h1>' +
-         tabla(6, "Ítems del checklist y dónde se cumplen", ["Ítem", "Dónde se cumple"], traza, ["24%", None]) + "</section>")
+         tabla(7, "Ítems del checklist y dónde se cumplen", ["Ítem", "Dónde se cumple"], traza, ["24%", None]) + "</section>")
 
 p.append('<section><h1 id="ia">Declaración de uso de IA</h1>'
          '<p>Esta versión final se redactó con Claude Code (Anthropic) a partir del código fuente, de los registros de '
-         'decisión y del documento de diseño de octubre, que había escrito el grupo. Cada clase, anotación y comportamiento '
-         'que se menciona se comprobó contra el repositorio. El grupo la revisa antes de la entrega.</p></section>')
+         'decisión y del documento de diseño de octubre, que había escrito el grupo, y se actualizó el 27/11 con la '
+         'orientación con IA. Cada clase, anotación y comportamiento que se menciona se comprobó contra el repositorio. El '
+         'grupo la revisa antes de la entrega.</p></section>')
 
 (AQUI / "diseno-patrones-y-seguridad-final.html").write_text(cabeza + "<body>\n" + "\n".join(p) + "\n</body>\n</html>\n",
                                                              encoding="utf-8", newline="\n")
