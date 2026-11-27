@@ -50,10 +50,10 @@ Ese commit es la firma: queda en el historial quién revisó qué y cuándo.
 
 ## Parte 3 — Punta a punta, no funcionales y manuales (integrante: Agustín Bodas)
 
-- [ ] `pruebas/prueba_e2e.py`, `prueba_entrega4.py`, `prueba_cancelacion.py`, `prueba_defectos.py`,
+- [x] `pruebas/prueba_e2e.py`, `prueba_entrega4.py`, `prueba_cancelacion.py`, `prueba_defectos.py`,
       `prueba_hold_vence.py`, `prueba_broker.py` y `prueba_monitor.py`.
-- [ ] No funcionales: `pruebas/carga/` (k6), `pruebas/seguridad/` (ZAP), `prueba_accesibilidad.py` (axe) y
+- [x] No funcionales: `pruebas/carga/` (k6), `pruebas/seguridad/` (ZAP), `prueba_accesibilidad.py` (axe) y
       `prueba_responsive.py`.
-- [ ] Manuales (CP-90 a CP-92): los scripts de `pruebas/manual/` y la evidencia de `docs/qa/img/manual/`. Confirmar
+- [x] Manuales (CP-90 a CP-92): los scripts de `pruebas/manual/` y la evidencia de `docs/qa/img/manual/`. Confirmar
       que lo observado coincide con lo que dice el documento del QA (sección 4).
-- [ ] El pipeline (`.github/workflows/ci.yml`): qué corre cada trabajo y qué lo hace fallar.
+- [x] El pipeline (`.github/workflows/ci.yml`): qué corre cada trabajo y qué lo hace fallar.
