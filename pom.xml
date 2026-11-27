@@ -18,6 +18,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
 
+        <!-- La versión de Jackson que trae WildFly 41 (la usan la API REST y el SDK de Anthropic) y la de Kotlin del SDK. -->
+        <version.jackson.wildfly>2.21.5</version.jackson.wildfly>
+        <version.kotlin>2.4.21</version.kotlin>
+
         <jacoco.version>0.8.16</jacoco.version>
         <pitest.version>1.30.1</pitest.version>
 
@@ -68,8 +72,10 @@
 
         <!--
           SDK oficial de Anthropic: el gateway de la orientación con IA (integracion/ia, ADR-0025) habla con Claude a
-          través de él. slf4j lo provee WildFly. Jackson también: el módulo de WildFly se carga antes que los jars del WAR,
-          así que el SDK usa la misma versión que la API REST.
+          través de él. slf4j y Jackson los provee WildFly (Jackson 2.21.5, el mismo de la API REST; los módulos se
+          declaran en WEB-INF/jboss-deployment-structure.xml): así el WAR no trae una segunda versión, y las que traía el
+          SDK tenían CVE altas (jackson-databind 2.19.4 y kotlin-stdlib 1.9.0, OWASP Dependency-Check del 27/11). Van en
+          el WAR sólo jackson-module-kotlin, de la misma versión que el Jackson de WildFly, y Kotlin actualizado.
         -->
         <dependency>
             <groupId>com.anthropic</groupId>
@@ -80,7 +86,66 @@
                     <groupId>org.slf4j</groupId>
                     <artifactId>slf4j-api</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.datatype</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.module</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.jetbrains.kotlin</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.module</groupId>
+            <artifactId>jackson-module-kotlin</artifactId>
+            <version>${version.jackson.wildfly}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.jetbrains.kotlin</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+            <version>${version.kotlin}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-reflect</artifactId>
+            <version>${version.kotlin}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${version.jackson.wildfly}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jdk8</artifactId>
+            <version>${version.jackson.wildfly}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${version.jackson.wildfly}</version>
+            <scope>provided</scope>
         </dependency>
 
         <!-- Tests -->
