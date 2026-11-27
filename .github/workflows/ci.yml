@@ -148,7 +148,20 @@ jobs:
       - name: Correr la suite unitaria tres veces seguidas
         # Cada prueba que falla y cada diferencia entre corridas queda como anotación del run: se ve sin abrir el log.
         run: |
-          mvn -B -ntp -q test-compile
+          # Primero se baja todo (compilación, Surefire y su proveedor de JUnit) con reintentos: una descarga que falla
+          # en Maven Central (429) cortaba el paso sin anotaciones ni resumen, como si la suite fuera inestable.
+          listo=0
+          for intento in 1 2 3 4; do
+            if mvn -B -ntp -q test -Dtest=NingunaUnitaria -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true; then
+              listo=1; break
+            fi
+            echo "::warning::Maven Central no entregó una dependencia (intento $intento); se reintenta"
+            sleep $((30 * intento))
+          done
+          if [ "$listo" = 0 ]; then
+            echo "::error title=Dependencias::No se pudieron bajar las dependencias de Maven Central en 4 intentos (no es una falla de la suite)"
+            exit 1
+          fi
           fallo=0
           for corrida in 1 2 3; do
             echo "::group::Corrida $corrida"
