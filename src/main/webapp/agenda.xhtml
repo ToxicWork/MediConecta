@@ -79,11 +79,7 @@
 
                     <h:panelGroup layout="block" rendered="#{agendaBean.cotizacion.requierePago}">
                         <h3 style="margin:4px 0 8px;">Pago con tarjeta</h3>
-                        <p class="tarjetas-prueba">
-                            Ambiente de prueba: <code>4111 1111 1111 1111</code> se aprueba ·
-                            <code>4000 0000 0000 0002</code> se rechaza por fondos insuficientes.
-                            No guardamos el número de tu tarjeta.
-                        </p>
+                        <p class="tarjetas-prueba">No guardamos el número de tu tarjeta.</p>
                         <div class="field">
                             <label for="formConfirmacion:titular">Titular de la tarjeta</label>
                             <p:inputText id="titular" value="#{agendaBean.datosPago.titular}" label="Titular" autocomplete="cc-name">
@@ -94,7 +90,7 @@
                             <div class="field">
                                 <label for="formConfirmacion:numeroTarjeta">Número de tarjeta</label>
                                 <p:inputText id="numeroTarjeta" value="#{agendaBean.datosPago.numeroTarjeta}" label="Número de tarjeta"
-                                             placeholder="4111 1111 1111 1111" autocomplete="cc-number" inputmode="numeric">
+                                             placeholder="16 dígitos" autocomplete="cc-number" inputmode="numeric">
                                     <f:validateBean disabled="true"/>
                                 </p:inputText>
                             </div>

@@ -28,7 +28,7 @@ Usa los usuarios de demo (ver SETUP.md). Deja en la base un paciente y un profes
 El Monitor de eventos tiene su propia prueba (prueba_monitor.py).
 """
 import os
-import base64, json, random, sys, time, urllib.error, urllib.request
+import base64, json, random, re, sys, time, urllib.error, urllib.request
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 import ssl
@@ -430,6 +430,27 @@ with sync_playwright() as p:
           "MN %d" % sufijo in doc.content() and doc.locator("#formPassword\\:nueva").count() == 1
           and doc.locator("input[value='%s']" % email_prof).count() == 0)
     doc.context.close()
+
+    # ---- G1. Legado lento: el fallback llega antes de los 5 s (Eje C, «no responde en 5 s») ----------
+    # Al final: con el legado lento, la confirmación y la cola de autorizaciones suman fallas y abren el circuito
+    # 30 s, y eso cambiaría lo que ven los escenarios siguientes.
+    # El simulador demora 8 s; MediConecta corta a los 3 s y no reintenta una respuesta demorada.
+    consola(obraSocial="LENTO")
+    f3a = publicar_libre(prof, "03")
+    pac.goto(B + "agenda.xhtml")
+    sel = pac.locator("#formAgenda\\:profesional")
+    sel.select_option(sel.locator("option", has_text="Ana Lopez").first.get_attribute("value"))
+    pac.click("button:has-text('Ver turnos disponibles')")
+    pac.wait_for_load_state()
+    dia_a, hora_a = f3a.split(" ")
+    inicio = time.time()
+    pac.locator("#formAgenda\\:tablaTurnos tr", has_text=dia_a + " · " + hora_a).locator("button:has-text('Reservar')").click()
+    pac.get_by_text(re.compile("no respondi|no responde")).first.wait_for(timeout=15000)
+    demora = time.time() - inicio
+    check("G1. con el legado lento (8 s) el paciente ve el fallback en %.1f s: antes de los 5 s" % demora, demora < 5)
+    msg = pagar(pac)
+    check("G1. y el turno se confirma igual", "Turno confirmado" in msg)
+    consola(obraSocial="EN_LINEA")
     br.close()
 
 consola(obraSocial="EN_LINEA", autorizaciones="APROBAR", pasarela="EN_LINEA", videoconsulta="EN_LINEA")

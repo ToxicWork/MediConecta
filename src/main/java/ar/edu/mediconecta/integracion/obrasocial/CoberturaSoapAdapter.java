@@ -39,7 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * controlamos:
  * <ul>
  *   <li>Timeout: 2 s para conectar y 3 s para responder.</li>
- *   <li>Retry: un reintento a los 500 ms, sólo en validarCobertura (es una consulta sin efectos).</li>
+ *   <li>Retry: un reintento a los 500 ms, sólo en validarCobertura (es una consulta sin efectos) y sólo si la falla
+ *       fue rápida (sin conexión). Un legado lento no se reintenta: así el fallback llega antes de los 5 s.</li>
  *   <li>Circuit Breaker: 3 fallas seguidas abren el circuito 30 s.</li>
  *   <li>Fallback con Cache-Aside: la última validación exitosa (vigencia 24 h) o, si no hay, PENDIENTE.</li>
  * </ul>
@@ -170,8 +171,28 @@ public class CoberturaSoapAdapter implements CoberturaGateway {
                     && fault.getFault().getFaultCode().contains("FailedAuthentication");
             throw new IntegracionNoDisponibleException("SOAP Fault del legado: " + fault.getMessage(), !credenciales, fault);
         } catch (WebServiceException sinRespuesta) {
-            throw new IntegracionNoDisponibleException(descripcion(sinRespuesta), true, sinRespuesta);
+            // Un legado que tarda en responder no se reintenta: el segundo intento sumaría otros 3 s y el usuario
+            // esperaría más de 5 s el fallback. Sí se reintenta lo que falla rápido (conexión rechazada o sin conectar).
+            throw new IntegracionNoDisponibleException(descripcion(sinRespuesta), !esRespuestaDemorada(sinRespuesta),
+                    sinRespuesta);
         }
+    }
+
+    /**
+     * Si la falla es que el legado se conectó pero no respondió a tiempo (timeout de lectura). Un timeout al
+     * conectar, o una conexión rechazada, no cuenta: esas fallas son rápidas y vale la pena reintentarlas.
+     */
+    static boolean esRespuestaDemorada(Throwable error) {
+        boolean timeout = false;
+        for (Throwable causa = error; causa != null; causa = causa.getCause() == causa ? null : causa.getCause()) {
+            String nombre = causa.getClass().getSimpleName();
+            String mensaje = String.valueOf(causa.getMessage()).toLowerCase(java.util.Locale.ROOT);
+            if (nombre.contains("Connect") || mensaje.contains("connect timed out")) {
+                return false;
+            }
+            timeout |= nombre.contains("Timeout") || mensaje.contains("timed out");
+        }
+        return timeout;
     }
 
     private static String descripcion(Throwable error) {

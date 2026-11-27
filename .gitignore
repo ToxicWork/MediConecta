@@ -10,3 +10,7 @@ __pycache__/
 
 # Capturas de las pruebas manuales asistidas (la evidencia elegida va a docs/qa/img/manual/)
 resultados-manual/
+
+# La clave del cifrado de columnas (ADR-0022) y su credential store nunca van al repositorio
+*clave*cifrado*
+*-cs.cs

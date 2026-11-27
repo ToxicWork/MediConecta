@@ -14,6 +14,9 @@ a767111770f043c4e4852f42f398653cc087c7d8:docs/guia-demo-entrega4.md:curl-auth-us
 # Ejemplo de curl a la pasarela de pagos simulada (sistemas-externos) con su clave de prueba y la tarjeta de prueba.
 a767111770f043c4e4852f42f398653cc087c7d8:docs/api/README.md:curl-auth-header:76
 
+# El mismo ejemplo, en la copia de la documentación de la API de la entrega final (docs/final/api, 20/11/2026).
+4c967e2e184cc4d5132d3160cd259ae706b72e94:docs/final/api/README.md:curl-auth-header:154
+
 # Respuestas de ejemplo de la API en el informe del núcleo: JWT de un usuario de demo, de 30 minutos de vigencia,
 # vencidos el 14/11/2026 a las 11:30 y el 15/11/2026 a las 18:47.
 0236f3a8d5396c62562c9e0ede6f388a8e1d4992:docs/entrega-nucleo/informe-entrega-nucleo.html:jwt:710
