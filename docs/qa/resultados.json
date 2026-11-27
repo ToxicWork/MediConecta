@@ -636,5 +636,6 @@
     "Sesión vencida": "D-46: página de error genérica y, en AJAX, nada. Corregido: «Tu sesión venció»",
     "Recarga a mitad de operación": "Recargar después de pagar no cobra otra vez: avisa que no hay turno en espera",
     "Dos usuarios a la vez": "D-45 (crítico): con la página vieja se cancelaba el turno de la fila siguiente. Corregido"
-  }
+  },
+  "mutacion_texto": "78,8 %"
 }

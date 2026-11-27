@@ -1,6 +1,7 @@
-"""Manual de usuario 1.0: parte de la versión 0.4 (manual-de-usuario.html, que no se toca) y le suma lo de noviembre
+"""Manual de usuario 1.1: parte de la versión 0.4 (manual-de-usuario.html, que no se toca) y le suma lo de noviembre
 (ficha del paciente, reintegros pendientes, Turnos del administrativo, desbloqueo, cancelación del profesional,
-Monitor de eventos, diálogos de confirmación, micrófono y fin de la teleconsulta, sesión vencida). Escribe
+Monitor de eventos, diálogos de confirmación, micrófono y fin de la teleconsulta, sesión vencida) y, en la 1.1 (27/11),
+la orientación con IA. Escribe
 manual-de-usuario-v1.html; el PDF sale con docs/generar_pdf.py o con cualquier impresión a PDF del navegador."""
 import pathlib
 
@@ -33,7 +34,17 @@ def nota(tipo, titulo, texto):
 
 
 # Portada
-reemplazar("<b>Versión 0.4 · noviembre de 2026</b>", "<b>Versión 1.0 · noviembre de 2026</b>")
+reemplazar("<b>Versión 0.4 · noviembre de 2026</b>", "<b>Versión 1.1 · noviembre de 2026</b>")
+
+# Usuarios de prueba: la tarjeta, con un vencimiento futuro
+reemplazar("""La pasarela de prueba aprueba la tarjeta <span class="mono">4111 1111 1111 1111</span> y rechaza""",
+           """La pasarela de prueba aprueba la tarjeta <span class="mono">4111 1111 1111 1111</span> con cualquier vencimiento futuro (por ejemplo <span class="mono">12/29</span>; con una fecha pasada responde que está vencida) y rechaza""")
+
+# Paciente: la orientación con IA (HU-11)
+antes("""  <h2>Sacar un turno</h2>""", """  <h2>¿No sabés a qué especialista ir?</h2>
+  <p>Arriba de todo en la <b>Agenda</b>, contale al asistente qué te pasa, con tus palabras (por ejemplo, «hace una semana que me duele la rodilla al caminar»), y tocá <b>Sugerime una especialidad</b>. Te sugiere una de las especialidades de la cartilla y deja elegido abajo a un profesional de esa especialidad: tocá <b>Ver turnos disponibles</b> para ver sus horarios.</p>
+  <p>Es una orientación para elegir especialista, no un diagnóstico. Si lo que contás puede ser una emergencia, además te avisa que llames al 107. La etiqueta dice de dónde salió la sugerencia: del <b>asistente con IA</b> o, si el asistente no está disponible, <b>automática por palabras clave</b>. No hace falta que escribas tu nombre, tu DNI ni tu teléfono (si los escribís, se quitan antes de consultar). Podés hacer hasta diez consultas cada diez minutos.</p>
+""" + figura("m39-orientacion-ia.jpg", "El asistente sugiere Traumatología para un dolor de rodilla y deja elegido al Dr. Martin Gomez.", "9cm") + "\n")
 
 # Paciente: el diálogo antes de cobrar
 i = s.index("  <p>Si te toca pagar algo,")
@@ -127,7 +138,8 @@ antes("""  <div class="faq"><div class="q">…me manda a otra pantalla cuando qu
 despues("""    <tr><td>Horario vencido</td><td>Un horario publicado que nadie reservó y cuya fecha ya pasó. MediConecta lo saca de la agenda solo.</td></tr>""",
         """
     <tr><td>Ficha del paciente</td><td>La identificación y la cobertura del paciente y sus últimas entradas clínicas. Los datos clínicos sólo los ve el profesional que lo atiende.</td></tr>
-    <tr><td>Reintegro pendiente</td><td>Un reintegro que la pasarela no pudo hacer en el momento. Se reintenta solo o lo resuelve la administración; no se pierde.</td></tr>""")
+    <tr><td>Reintegro pendiente</td><td>Un reintegro que la pasarela no pudo hacer en el momento. Se reintenta solo o lo resuelve la administración; no se pierde.</td></tr>
+    <tr><td>Orientación con IA</td><td>La sugerencia del asistente sobre con qué especialidad sacar turno, a partir de lo que contás. No es un diagnóstico.</td></tr>""")
 
 (AQUI / "manual-de-usuario-v1.html").write_text(s, encoding="utf-8")
 print("manual-de-usuario-v1.html:", len(s), "caracteres")

@@ -84,7 +84,7 @@
   <div class="titulo">Manual de<br>usuario</div>
   <div class="sub">Cómo sacar, pagar y cancelar turnos, hacer una teleconsulta, publicar tus horarios, llevar la historia clínica y administrar usuarios y pagos, paso a paso.</div>
   <div class="pie">
-    <b>Versión 1.0 · noviembre de 2026</b><br>
+    <b>Versión 1.1 · noviembre de 2026</b><br>
     Trabajo Práctico: Desarrollo de Aplicaciones II · UADE · Comisión Lunes TT<br>
     Grupo 4: Agustín Bodas, Máximo Bonarrico y Sergio Casanova
   </div>
@@ -115,7 +115,7 @@
     <div><span class="n">12</span><a href="#cap-falta">Lo que todavía no hace</a><span class="pag" data-para="cap-falta"></span></div>
   </div>
 
-  <div class="nota tip" style="margin-top:0.3cm;"><p><span class="t">Para probarla.</span>Hay tres usuarios de demostración: el paciente <span class="mono">juan.perez@mediconecta.test</span>, la profesional <span class="mono">ana.lopez@mediconecta.test</span> y la administrativa <span class="mono">carla.admin@mediconecta.test</span>. La contraseña de los tres es <span class="mono">demo1234</span>. Los ejemplos de este manual están hechos con ellos. La pasarela de prueba aprueba la tarjeta <span class="mono">4111 1111 1111 1111</span> y rechaza la <span class="mono">4000 0000 0000 0002</span>.</p></div>
+  <div class="nota tip" style="margin-top:0.3cm;"><p><span class="t">Para probarla.</span>Hay tres usuarios de demostración: el paciente <span class="mono">juan.perez@mediconecta.test</span>, la profesional <span class="mono">ana.lopez@mediconecta.test</span> y la administrativa <span class="mono">carla.admin@mediconecta.test</span>. La contraseña de los tres es <span class="mono">demo1234</span>. Los ejemplos de este manual están hechos con ellos. La pasarela de prueba aprueba la tarjeta <span class="mono">4111 1111 1111 1111</span> con cualquier vencimiento futuro (por ejemplo <span class="mono">12/29</span>; con una fecha pasada responde que está vencida) y rechaza la <span class="mono">4000 0000 0000 0002</span>.</p></div>
 </section>
 
 <section class="capitulo">
@@ -204,6 +204,15 @@
   <div class="num-cap">Capítulo 4</div>
   <h1 id="cap-paciente">Si sos paciente</h1>
   <div class="bajada">Buscar un horario, reservarlo, confirmarlo y, si hace falta, cancelarlo.</div>
+
+  <h2>¿No sabés a qué especialista ir?</h2>
+  <p>Arriba de todo en la <b>Agenda</b>, contale al asistente qué te pasa, con tus palabras (por ejemplo, «hace una semana que me duele la rodilla al caminar»), y tocá <b>Sugerime una especialidad</b>. Te sugiere una de las especialidades de la cartilla y deja elegido abajo a un profesional de esa especialidad: tocá <b>Ver turnos disponibles</b> para ver sus horarios.</p>
+  <p>Es una orientación para elegir especialista, no un diagnóstico. Si lo que contás puede ser una emergencia, además te avisa que llames al 107. La etiqueta dice de dónde salió la sugerencia: del <b>asistente con IA</b> o, si el asistente no está disponible, <b>automática por palabras clave</b>. No hace falta que escribas tu nombre, tu DNI ni tu teléfono (si los escribís, se quitan antes de consultar). Podés hacer hasta diez consultas cada diez minutos.</p>
+
+  <div class="captura">
+    <img src="img/m39-orientacion-ia.jpg" style="max-height:9cm;">
+    <div class="pie-foto">El asistente sugiere Traumatología para un dolor de rodilla y deja elegido al Dr. Martin Gomez.</div>
+  </div>
 
   <h2>Sacar un turno</h2>
   <p>Todo pasa en <b>Agenda</b>. En “Buscar profesional” elegí con quién te querés atender (cada profesional aparece con su especialidad) y tocá <b>Ver turnos disponibles</b>. Abajo se arma una lista con los horarios libres de ese profesional, del más próximo al más lejano, con su <b>modalidad</b> (presencial o telemedicina) y el <b>precio de lista</b>, antes de aplicar tu cobertura. Solo aparecen horarios futuros.</p>
@@ -544,6 +553,7 @@
     <tr><td>Horario vencido</td><td>Un horario publicado que nadie reservó y cuya fecha ya pasó. MediConecta lo saca de la agenda solo.</td></tr>
     <tr><td>Ficha del paciente</td><td>La identificación y la cobertura del paciente y sus últimas entradas clínicas. Los datos clínicos sólo los ve el profesional que lo atiende.</td></tr>
     <tr><td>Reintegro pendiente</td><td>Un reintegro que la pasarela no pudo hacer en el momento. Se reintenta solo o lo resuelve la administración; no se pierde.</td></tr>
+    <tr><td>Orientación con IA</td><td>La sugerencia del asistente sobre con qué especialidad sacar turno, a partir de lo que contás. No es un diagnóstico.</td></tr>
     <tr><td>Cobertura</td><td>Lo que tu obra social paga de una consulta. MediConecta se la consulta en el momento de reservar.</td></tr>
     <tr><td>Copago</td><td>La parte de la consulta que pagás vos aunque tengas obra social (un porcentaje o un monto fijo, según tu plan).</td></tr>
     <tr><td>Autorización</td><td>El permiso que da tu obra social para una prestación. Se pide solo después de confirmar y no te hace esperar.</td></tr>

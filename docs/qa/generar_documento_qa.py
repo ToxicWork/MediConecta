@@ -146,11 +146,11 @@ def como_se_muestra(ids):
 
 
 condiciones = [
-    ["G1 Build reproducible", "Sin Docker ni comando único: la cátedra respondió el 18/11 que no se exigen. El pipeline levanta el sistema desde cero en cada corrida (WildFly y una base vacía), sin secretos del grupo. <b>Pendiente:</b> cómo lo levanta el docente en su máquina contra la base del grupo; lo define el equipo y se documenta en el README"],
-    ["G2 Tag de release", "Tag <span class=\"mono\">v1.0-testing</span> en main, creado antes del 30/11 a las 13:30 (Releases del repositorio)"],
+    ["G1 Build reproducible", "Sin Docker ni comando único: la cátedra confirmó que no se exigen, y el README lo aclara (sección «Para quien corrige»). El pipeline levanta el sistema completo desde cero en cada corrida (WildFly bajado con checksum, una base vacía, una clave de cifrado nueva), sin secretos del grupo. En una máquina propia: <span class=\"mono\">mvn clean verify</span> y los pasos de SETUP 1.1 (PostgreSQL propio y clave nueva), probados el 27/11 en Windows con un WildFly recién bajado"],
+    ["G2 Tag de release", "Tag <span class=\"mono\">v1.0-final</span> en main, creado después de las firmas de la revisión de las pruebas hechas con IA y antes del turno del grupo (30/11, 15:45). Releases del repositorio"],
     ["G3 CI en verde sobre el tag", "Enlace de la corrida (sección Introducción); sección 4 de este documento"],
     ["G4 Plan, matriz, ejecución y defectos", "Este PDF: secciones 1 a 5"],
-    ["G5 Tablero actualizado", "Trello: cada caso (CP-01 a CP-94) y cada defecto (D-13 a D-48; los D-01 a D-12 vienen de los informes anteriores y están en la sección 5) con estado, HU y responsable"],
+    ["G5 Tablero actualizado", "Trello: QA responsable Sergio Casanova; cada caso (CP-01 a CP-101) y cada defecto (D-01 a D-53) con estado, HU y responsable"],
     ["G6 Sin secretos en el historial", "Trabajo «Secretos en todo el historial (gitleaks)» de la corrida; CP-81"],
     ["G7 Demo en vivo", "En clase, sobre la máquina del grupo (docs/guia-demo-final.md): flujo de reserva, pago, aviso, historia clínica y cancelación"],
     ["G8 Declaración de IA", "Sección 7"],
@@ -158,9 +158,9 @@ condiciones = [
 ]
 en_vivo = [
     ["B", "Cambiar una condición, un límite o una validación y correr la suite", ["CP-66", "CP-70", "CP-71", "CP-76"],
-     "Alcanza con <span class=\"mono\">mvn test</span> (333 pruebas, menos de un minuto). La mutación (PIT, 78,8 %) mide justamente eso: el 78,8 % de esos cambios hace fallar al menos una prueba"],
+     "Alcanza con <span class=\"mono\">mvn test</span> (%d pruebas, menos de un minuto). La mutación (PIT, %s) mide justamente eso: esa proporción de los cambios hace fallar al menos una prueba" % (R["junit"]["pruebas"], R["mutacion_texto"])],
     ["C", "SOAP: respuesta válida, Fault de negocio y Fault técnico", ["CP-06", "CP-10", "CP-72"], ""],
-    ["C", "SOAP o REST externo que no responde (timeout, reintento, circuit breaker, fallback)", ["CP-09", "CP-72"], "Consola de sistemas externos: obra social «Lenta» o «Caída»"],
+    ["C", "SOAP o REST externo que no responde (timeout, reintento, circuit breaker, fallback)", ["CP-09", "CP-72", "CP-101"], "Consola de sistemas externos: obra social «Lenta» (el fallback llega a los 3 s) o «Caída»"],
     ["C", "Se apaga el broker y se vuelve a levantar", ["CP-14"], ""],
     ["C", "Mensaje duplicado: se procesa una sola vez", ["CP-89"], ""],
     ["C", "Mensaje que falla N veces: DLQ con registro y reproceso", ["CP-23"], ""],
@@ -181,7 +181,9 @@ en_vivo = [
     ["D", "Cabeceras, CORS, cookies y TLS", ["CP-50", "CP-51"], ""],
     ["D", "Logs sin trazas ni datos personales", ["CP-54", "CP-48"], ""],
     ["D", "Datos sensibles cifrados y minimizados", ["CP-85", "CP-84"], "En Supabase, las columnas se ven como enc:v1:..."],
-    ["A", "Tarea del manual de usuario elegida al azar", ["CP-91"], "Manual de usuario 1.0 (en la entrega)"],
+    ["A", "Tarea del manual de usuario elegida al azar", ["CP-91"], "Manual de usuario 1.1 (en la entrega)"],
+    ["E", "Funcionalidad de IA: casos propios, fuera de dominio, pedido peligroso, inyección directa e indirecta, fuga de datos, proveedor caído o lento", ["CP-95", "CP-96", "CP-97", "CP-98", "CP-99", "CP-100"],
+     "En vivo: la Agenda del paciente y la consola de sistemas externos (proveedor de IA «Caído», «Lento» o «Malicioso»). Con el modelo real: <span class=\"mono\">IA_REAL=1 python pruebas/prueba_ia.py</span>"],
 ]
 partes.append('<section class="salto"><h1 id="guia">Guía para la corrección</h1>' + p(
     "Dónde está la evidencia de cada condición y cómo se muestra en clase cada prueba que la cátedra ejecuta en vivo. Los comandos "
