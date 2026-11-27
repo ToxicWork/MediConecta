@@ -27,12 +27,12 @@ Ese commit es la firma: queda en el historial quién revisó qué y cuándo.
 
 ## Parte 1 — Dominio, negocio y unitarias (integrante: Máximo Bonarrico)
 
-- [ ] `src/test/java/.../modelo/` (6 clases): State del turno, bloqueo por intentos, historia clínica, sala,
+- [x] `src/test/java/.../modelo/` (6 clases): State del turno, bloqueo por intentos, historia clínica, sala,
       reintegro pendiente y registros del dominio.
-- [ ] `src/test/java/.../negocio/` (26 clases, incluidas `catalogo`, `copago`, `dto`, `factory` y `validacion`,
+- [x] `src/test/java/.../negocio/` (26 clases, incluidas `catalogo`, `copago`, `dto`, `factory` y `validacion`,
       sin contar `orientacion`): reserva, confirmación, cancelación, pagos, compensación, reintegros, historia
       clínica, ficha (Decorator) y usuarios.
-- [ ] Mutación: el reporte de PIT de la última corrida (artefacto del pipeline) y los mutantes que sobreviven.
+- [x] Mutación: el reporte de PIT de la última corrida (artefacto del pipeline) y los mutantes que sobreviven.
 
 ## Parte 2 — API, seguridad, integración e IA (integrante: Sergio Casanova)
 
