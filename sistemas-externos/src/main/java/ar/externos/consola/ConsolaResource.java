@@ -40,6 +40,7 @@ public class ConsolaResource {
                 "autorizaciones", estado.getAutorizaciones(),
                 "pasarela", estado.getPasarela(),
                 "videoconsulta", estado.getVideoconsulta(),
+                "ia", estado.getIa(),
                 "demoraAutorizacionMs", estado.getDemoraAutorizacionMs());
     }
 
@@ -58,6 +59,9 @@ public class ConsolaResource {
         }
         if (cambio.videoconsulta() != null) {
             estado.setVideoconsulta(cambio.videoconsulta());
+        }
+        if (cambio.ia() != null) {
+            estado.setIa(cambio.ia());
         }
         if (cambio.demoraAutorizacionMs() != null) {
             estado.setDemoraAutorizacionMs(cambio.demoraAutorizacionMs());
@@ -88,6 +92,7 @@ public class ConsolaResource {
                                EstadoSimuladores.ModoAutorizacion autorizaciones,
                                EstadoSimuladores.ModoPasarela pasarela,
                                EstadoSimuladores.ModoServicio videoconsulta,
+                               EstadoSimuladores.ModoIa ia,
                                Long demoraAutorizacionMs) {
     }
 }

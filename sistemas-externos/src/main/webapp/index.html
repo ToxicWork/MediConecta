@@ -78,6 +78,17 @@
       <button data-campo="videoconsulta" data-valor="CAIDO">Caído</button>
     </div>
   </section>
+  <section class="card">
+    <h2>Proveedor de IA (REST)</h2>
+    <div class="sub"><code>POST /externos/api/ia/v1/messages</code> · mismo contrato que la API de Anthropic</div>
+    <div>Estado: <span id="ia" class="estado">…</span></div>
+    <div class="botones">
+      <button data-campo="ia" data-valor="EN_LINEA">En línea</button>
+      <button data-campo="ia" data-valor="LENTO" title="Responde a los 8 s">Lento</button>
+      <button data-campo="ia" data-valor="CAIDO" title="503 overloaded_error">Caído</button>
+      <button data-campo="ia" data-valor="MALICIOSO" title="Respuesta de un modelo comprometido por inyección de prompt">Malicioso</button>
+    </div>
+  </section>
 
   <section class="card ancho">
     <h2>Pagos recibidos por la pasarela</h2>
@@ -97,7 +108,7 @@
 
   async function refrescar() {
     const estado = await (await fetch(api + '/estado')).json();
-    for (const campo of ['obraSocial', 'autorizaciones', 'pasarela', 'videoconsulta']) {
+    for (const campo of ['obraSocial', 'autorizaciones', 'pasarela', 'videoconsulta', 'ia']) {
       const el = document.getElementById(campo);
       el.textContent = estado[campo]; el.className = 'estado ' + estado[campo];
       document.querySelectorAll(`button[data-campo="${campo}"]`).forEach(b => b.classList.toggle('activo', b.dataset.valor === estado[campo]));

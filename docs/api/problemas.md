@@ -93,6 +93,12 @@ usuario lo modificó, o llegó la autorización de la obra social): la operació
 operación no se hizo. Cada operación necesita su propia clave; repetir el mismo pedido con la misma clave, en
 cambio, devuelve la respuesta de la primera vez (con `Idempotent-Replayed: true`) sin volver a hacerlo.
 
+## demasiadas_consultas
+
+**429**, con `Retry-After` (en segundos). El paciente hizo 10 consultas al asistente de orientación
+(`POST /api/v1/orientacion`) en los últimos 10 minutos: es el límite que acota el uso del modelo de IA. Esperá lo que
+indica `Retry-After` y volvé a consultar.
+
 ## demasiados_intentos
 
 **429**, con `Retry-After` (en segundos). Hubo cinco ingresos fallidos seguidos con ese email, por la web o por la

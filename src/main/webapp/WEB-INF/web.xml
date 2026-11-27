@@ -14,6 +14,15 @@
   </context-param>
 
   <!--
+    La API REST serializa con JSON-B. El SDK de Anthropic (orientación con IA, ADR-0025) usa anotaciones de Jackson, y
+    al verlas WildFly apagaría JSON-B para toda la aplicación (WFLYRS0018): se deja explícito que se sigue usando JSON-B.
+  -->
+  <context-param>
+    <param-name>resteasy.preferJacksonOverJsonB</param-name>
+    <param-value>false</param-value>
+  </context-param>
+
+  <!--
     Content-Security-Policy de las páginas (Eje D). La pone PrimeFaces: genera un nonce por respuesta, se lo da a
     sus scripts y pasa los manejadores de eventos (onclick, oncomplete y los de JSF) a scripts con ese nonce, así
     no hace falta 'unsafe-inline' en script-src. PrimeFaces agrega el nonce al final de la política: por eso

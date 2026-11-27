@@ -23,6 +23,7 @@ public enum TipoDeProblema {
     DATOS_INVALIDOS("datos_invalidos", 422, "Datos inválidos"),
     CLAVE_REUTILIZADA("clave_reutilizada", 422, "Idempotency-Key ya usada en otro pedido"),
     DEMASIADOS_INTENTOS("demasiados_intentos", 429, "Demasiados intentos"),
+    DEMASIADAS_CONSULTAS("demasiadas_consultas", 429, "Demasiadas consultas al asistente"),
     ERROR_INTERNO("error_interno", 500, "Error interno"),
     /** Cualquier otro código HTTP que devuelva el propio JAX-RS: el estado y el título salen del código. */
     ERROR_HTTP("error_http", 400, "Error en el pedido");

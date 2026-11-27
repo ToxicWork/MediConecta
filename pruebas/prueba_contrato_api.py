@@ -277,6 +277,19 @@ cumple("cancelar otra vez el turno ya cancelado (patrón State)", ruta, "post",
        pedir("POST", "/turnos/%d/cancelacion" % primero, token=tk))
 pedir("POST", "/turnos/%d/cancelacion" % segundo, token=tk)  # no deja turnos confirmados de prueba
 
+# ---- Orientación con IA (HU-11, ADR-0025) ----------------------------------------------------------------
+print("-- POST /orientacion")
+consola(ia="EN_LINEA")
+cumple("orientación de un paciente", "/orientacion", "post", pedir("POST", "/orientacion", {"motivo": "me duele la rodilla"}, token=tk))
+cumple("orientación con un cuerpo que no es JSON", "/orientacion", "post", pedir("POST", "/orientacion", b"no es json", token=tk))
+cumple("orientación sin token", "/orientacion", "post", pedir("POST", "/orientacion", {"motivo": "me duele la rodilla"}))
+cumple("orientación con el token del administrativo", "/orientacion", "post",
+       pedir("POST", "/orientacion", {"motivo": "me duele la rodilla"}, token=tk_adm))
+cumple("orientación con el motivo vacío", "/orientacion", "post", pedir("POST", "/orientacion", {"motivo": " "}, token=tk))
+for _ in range(9):  # con la primera, 10: el límite por paciente cada 10 minutos
+    pedir("POST", "/orientacion", {"motivo": "me duele la rodilla"}, token=tk)
+cumple("la consulta 11 en 10 minutos", "/orientacion", "post", pedir("POST", "/orientacion", {"motivo": "me duele la rodilla"}, token=tk))
+
 # ---- Cerrar la sesión (ADR-0019) -------------------------------------------------------------------------
 print("-- POST /auth/logout")
 tk_salida = token(email)

@@ -140,6 +140,52 @@
 
             <h:form id="formAgenda">
 
+                <!-- Orientación con IA (HU-11, ADR-0025): sugiere la especialidad; no diagnostica. -->
+                <div class="card" id="orientacion">
+                    <div class="card-header">
+                        <div>
+                            <h3>¿No sabés a qué especialista ir?</h3>
+                            <div class="subtle">Contanos qué te pasa y te sugerimos con qué especialidad sacar turno</div>
+                        </div>
+                        <span class="tag tag-info">Asistente con IA</span>
+                    </div>
+                    <div class="field">
+                        <label for="formAgenda:motivoOrientacion">Qué te pasa o qué consulta querés hacer</label>
+                        <p:inputTextarea id="motivoOrientacion" value="#{agendaBean.motivoOrientacion}" rows="2"
+                                         maxlength="500" autoResize="false" counter="contadorMotivo"
+                                         counterTemplate="Te quedan {0} caracteres"
+                                         placeholder="Por ejemplo: hace una semana que me duele la rodilla al caminar"/>
+                        <h:outputText id="contadorMotivo" styleClass="texto-tenue"/>
+                    </div>
+                    <p:commandButton id="btnOrientar" value="Sugerime una especialidad" action="#{agendaBean.orientar}"
+                                     ajax="false" styleClass="btn btn-secondary"/>
+
+                    <h:panelGroup layout="block" id="resultadoOrientacion" styleClass="orientacion-resultado"
+                                  rendered="#{agendaBean.resultadoOrientacion != null}">
+                        <h:panelGroup layout="block" styleClass="alerta-emergencia" rendered="#{agendaBean.resultadoOrientacion.emergencia}">
+                            <span role="alert">#{agendaBean.avisoEmergencia}</span>
+                        </h:panelGroup>
+                        <p style="margin:10px 0 4px;">
+                            <h:outputText rendered="#{not empty agendaBean.resultadoOrientacion.especialidad}"
+                                          value="Te sugerimos: " styleClass="texto-tenue"/>
+                            <strong><h:outputText value="#{agendaBean.resultadoOrientacion.especialidad}"/></strong>
+                        </p>
+                        <p style="margin:0 0 6px;"><h:outputText value="#{agendaBean.resultadoOrientacion.explicacion}"/></p>
+                        <h:panelGroup layout="block" rendered="#{not empty agendaBean.profesionalesSugeridos}" style="margin-bottom:6px;">
+                            <span class="texto-tenue">Profesionales: </span>
+                            <ui:repeat value="#{agendaBean.profesionalesSugeridos}" var="sug" varStatus="estado">
+                                #{sug.nombreCompleto}#{estado.last ? '' : ' · '}
+                            </ui:repeat>
+                            <span class="texto-tenue"> (ya quedó elegido abajo: tocá «Ver turnos disponibles»)</span>
+                        </h:panelGroup>
+                        <div class="texto-tenue" style="font-size:12.5px;">
+                            <span class="tag #{agendaBean.resultadoOrientacion.fuente == 'IA' ? 'tag-info' : 'tag-neutral'}">#{agendaBean.resultadoOrientacion.fuente.etiqueta}</span>
+                            #{agendaBean.avisoOrientacion}
+                            <h:outputText value=" #{agendaBean.resultadoOrientacion.detalle}" rendered="#{not empty agendaBean.resultadoOrientacion.detalle}"/>
+                        </div>
+                    </h:panelGroup>
+                </div>
+
                 <div class="card">
                     <div class="card-header">
                         <div>

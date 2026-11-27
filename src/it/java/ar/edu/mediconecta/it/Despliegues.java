@@ -37,7 +37,10 @@ final class Despliegues {
             "dao.ProteccionDeTablas",
             // la autenticación web y la de la API
             "seguridad.CabecerasDeSeguridad", "seguridad.ConfiguracionSeguridad", "seguridad.MecanismoAutenticacion",
-            "seguridad.RevocacionDeTokens", "seguridad.ServicioDeTokens"};
+            "seguridad.RevocacionDeTokens", "seguridad.ServicioDeTokens",
+            // la orientación con IA: su adaptador usa el SDK de Anthropic, que no va en los despliegues de prueba (la
+            // prueba ApiRestAssuredIT la ejercita contra la aplicación desplegada)
+            "negocio.ServicioDeOrientacion"};
 
     /**
      * La aplicación entera salvo las pantallas, la API, los consumidores y lo que corre solo (ver
@@ -48,7 +51,8 @@ final class Despliegues {
         WebArchive war = ShrinkWrap.create(WebArchive.class, nombre + ".war")
                 .addPackages(true, Filters.exclude(".*(Test|Fixtures|Inyectar|ParaPruebas)(\\$.*)?\\.class|.*/it/.*"),
                         "ar.edu.mediconecta")
-                .deletePackages(true, "ar.edu.mediconecta.web", "ar.edu.mediconecta.api");
+                .deletePackages(true, "ar.edu.mediconecta.web", "ar.edu.mediconecta.api",
+                        "ar.edu.mediconecta.integracion.ia", "ar.edu.mediconecta.negocio.orientacion");
         for (String clase : FUERA_DE_LA_PRUEBA) {
             war.deleteClass(Class.forName("ar.edu.mediconecta." + clase));
         }

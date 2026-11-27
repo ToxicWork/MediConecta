@@ -52,4 +52,27 @@ public class ConfiguracionIntegraciones {
     public String urlWsdlObraSocial() {
         return urlObraSocial() + "?wsdl";
     }
+
+    /**
+     * La clave de la API de Anthropic, sólo desde la variable de entorno {@code ANTHROPIC_API_KEY} del servidor (nunca
+     * en el repositorio ni en la configuración). Sin ella, el asistente usa el simulador con una clave de prueba.
+     */
+    public String claveIa() {
+        String clave = System.getenv("ANTHROPIC_API_KEY");
+        return clave == null || clave.isBlank() ? "sk-simulador-mediconecta" : clave.trim();
+    }
+
+    /** Si el asistente habla con la API real de Anthropic (hay clave y no se apuntó a otra dirección). */
+    public boolean iaConProveedorReal() {
+        String clave = System.getenv("ANTHROPIC_API_KEY");
+        return clave != null && !clave.isBlank() && System.getProperty("mediconecta.ia.url") == null;
+    }
+
+    public String urlIa() {
+        return propiedad("mediconecta.ia.url", iaConProveedorReal() ? "https://api.anthropic.com" : urlExternos() + "/api/ia");
+    }
+
+    public String modeloIa() {
+        return propiedad("mediconecta.ia.modelo", "claude-opus-5-5");
+    }
 }

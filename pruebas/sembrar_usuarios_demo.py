@@ -4,6 +4,8 @@ Los que usan las pruebas de punta a punta y la demo (contraseña demo1234 en los
   - Dra. Ana Lopez (ana.lopez@mediconecta.test), profesional, MN 12345, Cardiología.
   - Juan Perez (juan.perez@mediconecta.test), paciente con OSDE 210.
   - Carla Admin (carla.admin@mediconecta.test), administrativa.
+  - Para la orientación con IA (HU-11), tres profesionales más, así la cartilla tiene especialidades para sugerir:
+    Dr. Martin Gomez (Traumatología), Dra. Laura Diaz (Dermatología) y Dr. Pablo Ruiz (Clínica médica).
 
 Cómo: el paciente se registra solo, como cualquier paciente. A la profesional y a la administrativa las da de alta
 el administrador por defecto (admin@mediconecta.test, que la aplicación crea al desplegar con la contraseña inicial
@@ -36,6 +38,12 @@ POR_EL_ADMIN = [
     {"rol": "PROFESIONAL", "nombre": "Dra. Ana Lopez", "email": "ana.lopez@mediconecta.test",
      "matricula": "MN 12345", "especialidad": "Cardiología", "inicio": "agenda.xhtml"},
     {"rol": "ADMINISTRATIVO", "nombre": "Carla Admin", "email": "carla.admin@mediconecta.test", "inicio": "pagos.xhtml"},
+    {"rol": "PROFESIONAL", "nombre": "Dr. Martin Gomez", "email": "martin.gomez@mediconecta.test",
+     "matricula": "MN 23456", "especialidad": "Traumatología", "inicio": "agenda.xhtml"},
+    {"rol": "PROFESIONAL", "nombre": "Dra. Laura Diaz", "email": "laura.diaz@mediconecta.test",
+     "matricula": "MN 34567", "especialidad": "Dermatología", "inicio": "agenda.xhtml"},
+    {"rol": "PROFESIONAL", "nombre": "Dr. Pablo Ruiz", "email": "pablo.ruiz@mediconecta.test",
+     "matricula": "MN 45678", "especialidad": "Clínica médica", "inicio": "agenda.xhtml"},
 ]
 
 

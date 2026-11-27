@@ -356,7 +356,7 @@ jobs:
           # Seguridad y defectos en un grupo propio: con las cinco suites anteriores, el grupo 2 llegaba a 13,4 minutos.
           - nombre: Pruebas de punta a punta, grupo 3 de 3 (WildFly, PostgreSQL y Chrome del runner)
             tipo: suites
-            suites: prueba_seguridad prueba_defectos prueba_datos_protegidos
+            suites: prueba_seguridad prueba_defectos prueba_datos_protegidos prueba_ia
             integracion: true  # y las pruebas de integración con Arquillian (src/it/java), en el mismo servidor
           - nombre: Prueba de carga de la API (k6, 50 usuarios durante 5 minutos)
             tipo: carga
@@ -446,6 +446,8 @@ jobs:
         run: cp wars/mediconecta.war wars/externos.war "$WILDFLY_HOME/standalone/deployments/"
       - name: Levantar WildFly (perfil standalone-full)
         run: |
+          # 1 GB de heap: el WAR trae el SDK de Anthropic (orientación con IA, ADR-0025).
+          export JBOSS_JAVA_SIZING="-Xms256m -Xmx1024m -XX:MetaspaceSize=96M -XX:MaxMetaspaceSize=512m"
           nohup "$WILDFLY_HOME/bin/standalone.sh" -c standalone-full.xml -Dmediconecta.jwt.secreto="$JWT_SECRETO" \
             > wildfly.out 2>&1 &
           despliegues="$WILDFLY_HOME/standalone/deployments"

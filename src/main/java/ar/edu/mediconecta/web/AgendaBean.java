@@ -6,12 +6,14 @@ import ar.edu.mediconecta.modelo.Modalidad;
 import ar.edu.mediconecta.modelo.Profesional;
 import ar.edu.mediconecta.modelo.Turno;
 import ar.edu.mediconecta.modelo.Usuario;
+import ar.edu.mediconecta.negocio.ServicioDeOrientacion;
 import ar.edu.mediconecta.negocio.ServicioDeTurnos;
 import ar.edu.mediconecta.negocio.ServicioDeUsuarios;
 import ar.edu.mediconecta.negocio.catalogo.CatalogoPrestaciones;
 import ar.edu.mediconecta.negocio.dto.CotizacionTurnoDTO;
 import ar.edu.mediconecta.negocio.dto.DatosPago;
 import ar.edu.mediconecta.negocio.excepciones.PagoRequeridoException;
+import ar.edu.mediconecta.negocio.orientacion.ResultadoOrientacion;
 import jakarta.ejb.EJBAccessException;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
@@ -59,6 +61,14 @@ public class AgendaBean implements Serializable {
     @Inject
     private LoginBean loginBean;
 
+    /** Orientación con IA (HU-11): ¿con qué especialidad saco turno? */
+    @Inject
+    private ServicioDeOrientacion orientacion;
+
+    private String motivoOrientacion;
+    private ResultadoOrientacion resultadoOrientacion;
+    private List<Profesional> profesionalesSugeridos = List.of();
+
     private Long profesionalSeleccionadoId;
     private List<Turno> disponibilidad = new ArrayList<>();
     private Turno turnoEnHold;
@@ -82,6 +92,48 @@ public class AgendaBean implements Serializable {
     /** Primer día elegible en el calendario de disponibilidad (el servicio igual rechaza horarios pasados). */
     public LocalDate getHoy() {
         return LocalDate.now();
+    }
+
+    /**
+     * Pide la orientación al asistente. Si hay profesionales de la especialidad sugerida, deja elegido el primero para
+     * que el paciente vea sus horarios con un clic.
+     */
+    public void orientar() {
+        try {
+            resultadoOrientacion = orientacion.orientar(motivoOrientacion);
+            profesionalesSugeridos = orientacion.profesionalesDe(resultadoOrientacion.especialidad());
+            if (!profesionalesSugeridos.isEmpty()) {
+                profesionalSeleccionadoId = profesionalesSugeridos.get(0).getId();
+            }
+        } catch (ErrorDeNegocioException e) {
+            resultadoOrientacion = null;
+            profesionalesSugeridos = List.of();
+            error(e.getMessage());
+        }
+    }
+
+    public String getMotivoOrientacion() {
+        return motivoOrientacion;
+    }
+
+    public void setMotivoOrientacion(String motivoOrientacion) {
+        this.motivoOrientacion = motivoOrientacion;
+    }
+
+    public ResultadoOrientacion getResultadoOrientacion() {
+        return resultadoOrientacion;
+    }
+
+    public List<Profesional> getProfesionalesSugeridos() {
+        return profesionalesSugeridos;
+    }
+
+    public String getAvisoOrientacion() {
+        return ResultadoOrientacion.AVISO;
+    }
+
+    public String getAvisoEmergencia() {
+        return ResultadoOrientacion.AVISO_EMERGENCIA;
     }
 
     public void buscarDisponibilidad() {

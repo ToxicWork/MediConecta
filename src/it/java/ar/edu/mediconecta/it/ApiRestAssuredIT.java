@@ -185,4 +185,25 @@ class ApiRestAssuredIT {
                 ClienteApi.bearer(token)).estado());
         assertEquals(401, ClienteApi.pedir("POST", ruta, null, null, null).estado(), "sin token");
     }
+
+    // ---- POST /orientacion (orientación con IA, HU-11) ---------------------------------------------------------
+
+    @Test
+    @Order(7)
+    @RunAsClient
+    void laOrientacionSugiereUnaEspecialidadYValidaElMotivo() {
+        String token = ClienteApi.token(PACIENTE, CLAVE);
+        RespuestaApi sugerencia = ClienteApi.pedir("POST", "/orientacion", Map.of("motivo", "me duele la rodilla al caminar"),
+                null, ClienteApi.bearer(token));
+        assertEquals(200, sugerencia.estado());
+        assertNotNull(ClienteApi.campo(sugerencia.cuerpo(), "fuente"), "dice si la sugerencia es de la IA o del fallback");
+        assertTrue(sugerencia.cuerpo().contains("no un diagnóstico"), "siempre aclara que no es un diagnóstico");
+
+        assertEquals(422, ClienteApi.pedir("POST", "/orientacion", Map.of("motivo", " "), null, ClienteApi.bearer(token))
+                .estado(), "motivo vacío");
+        assertEquals(401, ClienteApi.pedir("POST", "/orientacion", Map.of("motivo", "me duele la rodilla"), null, null)
+                .estado(), "sin token");
+        assertEquals(403, ClienteApi.pedir("POST", "/orientacion", Map.of("motivo", "me duele la rodilla"), null,
+                ClienteApi.bearer(ClienteApi.token(ADMINISTRATIVO, CLAVE_DEMO))).estado(), "sólo para pacientes");
+    }
 }

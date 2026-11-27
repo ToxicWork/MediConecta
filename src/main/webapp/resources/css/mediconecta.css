@@ -859,3 +859,8 @@ html[data-tema="oscuro"] .stat-num { color: var(--color-primary); }
 
 /* D-28: el perfil se abre desde la tarjeta del usuario; se resalta cuando es la página actual */
 .user-chip.active { background: var(--color-sidebar-chip); }
+
+/* Orientación con IA (HU-11): resultado y aviso de emergencia. */
+.orientacion-resultado { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; }
+.alerta-emergencia { background: var(--color-danger-bg); color: var(--color-danger-text); font-weight: 600; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; }
+#formAgenda\:motivoOrientacion { width: 100%; box-sizing: border-box; }

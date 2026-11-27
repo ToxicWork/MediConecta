@@ -11,7 +11,8 @@
   "tags": [
     {"name": "Autenticación"},
     {"name": "Profesionales", "description": "Públicos: no necesitan token."},
-    {"name": "Turnos", "description": "Sólo los del usuario autenticado: un turno ajeno se responde como inexistente (404)."}
+    {"name": "Turnos", "description": "Sólo los del usuario autenticado: un turno ajeno se responde como inexistente (404)."},
+    {"name": "Orientación con IA", "description": "Asistente que sugiere con qué especialidad sacar turno (HU-11, ADR-0025). No diagnostica."}
   ],
   "paths": {
     "/auth/login": {
@@ -137,6 +138,23 @@
           "422": {"$ref": "#/components/responses/ClaveReutilizada"}
         }
       }
+    },
+    "/orientacion": {
+      "post": {
+        "tags": ["Orientación con IA"],
+        "summary": "Sugiere con qué especialidad sacar turno (asistente con IA; no diagnostica)",
+        "description": "Sólo pacientes. El modelo de IA (Claude, por un gateway con timeout de 5 s y circuit breaker) elige una especialidad de la cartilla. Toda respuesta del modelo se valida; si el modelo falla o su respuesta no pasa los controles, la sugerencia sale de palabras clave (fuente REGLAS). Límite: 10 consultas cada 10 minutos por paciente.",
+        "operationId": "orientar",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PedidoOrientacion"}}}},
+        "responses": {
+          "200": {"description": "La sugerencia", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Orientacion"}}}},
+          "400": {"$ref": "#/components/responses/PedidoInvalido"},
+          "401": {"$ref": "#/components/responses/NoAutenticado"},
+          "403": {"$ref": "#/components/responses/Prohibido"},
+          "422": {"description": "datos_invalidos: el motivo está vacío o pasa los 500 caracteres", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problema"}}}},
+          "429": {"$ref": "#/components/responses/DemasiadasConsultas"}
+        }
+      }
     }
   },
   "security": [{"bearerAuth": []}],
@@ -153,6 +171,26 @@
       "WWWAuthenticate": {"description": "Bearer (con error=\"invalid_token\" si el token no sirve)", "schema": {"type": "string", "pattern": "^Bearer"}}
     },
     "schemas": {
+      "PedidoOrientacion": {
+        "type": "object",
+        "required": ["motivo"],
+        "properties": {
+          "motivo": {"type": "string", "maxLength": 500, "description": "Qué le pasa al paciente, en sus palabras. Los datos personales se quitan antes de mandarlo al modelo."}
+        }
+      },
+      "Orientacion": {
+        "type": "object",
+        "required": ["fuente", "emergencia", "avisos", "explicacion", "profesionales"],
+        "properties": {
+          "especialidad": {"type": "string", "nullable": true, "description": "Una especialidad de la cartilla, o null si no corresponde ninguna"},
+          "explicacion": {"type": "string", "description": "Una oración validada (de la IA) o un texto fijo (del fallback)"},
+          "fuente": {"type": "string", "enum": ["IA", "REGLAS"], "description": "IA: respondió el modelo y pasó los controles. REGLAS: el fallback por palabras clave"},
+          "emergencia": {"type": "boolean", "description": "Si el motivo tiene señales de una emergencia"},
+          "avisos": {"type": "array", "items": {"type": "string"}, "description": "Siempre, que no es un diagnóstico; con señales de emergencia, a quién llamar"},
+          "detalle": {"type": "string", "nullable": true, "description": "Por qué se usó el fallback"},
+          "profesionales": {"type": "array", "items": {"$ref": "#/components/schemas/Profesional"}}
+        }
+      },
       "FechaHoraLocal": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?$", "description": "Fecha y hora local de Argentina, sin zona (ISO 8601)", "example": "2026-12-16T17:42:00"},
       "Credenciales": {
         "type": "object",
@@ -225,13 +263,14 @@
           "detail": {"type": "string", "nullable": true},
           "instance": {"type": "string", "nullable": true},
           "estado": {"type": "integer", "minimum": 400, "maximum": 599},
-          "error": {"type": "string", "enum": ["pedido_invalido", "no_autenticado", "token_invalido", "credenciales_invalidas", "prohibido", "password_temporal", "no_encontrado", "metodo_no_permitido", "no_aceptable", "transicion_invalida", "regla_de_negocio", "precondicion_fallida", "tipo_no_soportado", "datos_invalidos", "clave_reutilizada", "demasiados_intentos", "error_interno", "error_http"]},
+          "error": {"type": "string", "enum": ["pedido_invalido", "no_autenticado", "token_invalido", "credenciales_invalidas", "prohibido", "password_temporal", "no_encontrado", "metodo_no_permitido", "no_aceptable", "transicion_invalida", "regla_de_negocio", "precondicion_fallida", "tipo_no_soportado", "datos_invalidos", "clave_reutilizada", "demasiados_intentos", "demasiadas_consultas", "error_interno", "error_http"]},
           "mensaje": {"type": "string"},
           "fecha": {"$ref": "#/components/schemas/FechaHoraLocal"}
         }
       }
     },
     "responses": {
+      "DemasiadasConsultas": {"description": "demasiadas_consultas: más de 10 consultas al asistente en 10 minutos", "headers": {"Retry-After": {"description": "Segundos que faltan para poder volver a consultar", "schema": {"type": "integer"}}}, "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problema"}}}},
       "PedidoInvalido": {"description": "pedido_invalido: falta el cuerpo, no es JSON o una cabecera tiene mal el formato", "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problema"}}}},
       "CredencialesInvalidas": {"description": "credenciales_invalidas: email o contraseña incorrectos (la misma respuesta para una cuenta que no existe)", "headers": {"WWW-Authenticate": {"$ref": "#/components/headers/WWWAuthenticate"}}, "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problema"}}}},
       "NoAutenticado": {"description": "no_autenticado (sin token) o token_invalido (vencido, adulterado u otro esquema)", "headers": {"WWW-Authenticate": {"$ref": "#/components/headers/WWWAuthenticate"}}, "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problema"}}}},

@@ -8,6 +8,8 @@ import ar.edu.mediconecta.negocio.excepciones.ClaveDeIdempotenciaReutilizadaExce
 import ar.edu.mediconecta.negocio.excepciones.ParametroInvalidoException;
 import ar.edu.mediconecta.negocio.excepciones.PrecondicionFallidaException;
 import ar.edu.mediconecta.negocio.excepciones.TurnoInexistenteException;
+import ar.edu.mediconecta.negocio.orientacion.DemasiadasConsultasException;
+import ar.edu.mediconecta.negocio.orientacion.MotivoInvalidoException;
 import jakarta.ejb.EJBAccessException;
 import jakarta.ejb.EJBException;
 import jakarta.json.bind.JsonbException;
@@ -51,7 +53,11 @@ public class MapeadorDeExcepciones implements ExceptionMapper<Exception> {
         if (problema.status() >= 500) {
             LOG.log(Level.SEVERE, "Error no controlado en la API REST", excepcion);
         }
-        return Problemas.respuesta(problema).build();
+        Response.ResponseBuilder respuesta = Problemas.respuesta(problema);
+        if (causa instanceof DemasiadasConsultasException demasiadas && demasiadas.getEspera() != null) {
+            respuesta.header("Retry-After", String.valueOf(Problemas.segundosParaReintentar(demasiadas.getEspera())));
+        }
+        return respuesta.build();
     }
 
     /**
@@ -64,6 +70,8 @@ public class MapeadorDeExcepciones implements ExceptionMapper<Exception> {
      *       estado del recurso.</li>
      *   <li>{@link TurnoInexistenteException} (no existe o es ajeno): <b>404</b>, igual que un id inexistente.</li>
      *   <li>{@link AccesoDenegadoException}: 403. Otras reglas de negocio: 409, {@code regla_de_negocio}.</li>
+     *   <li>Orientación con IA: un motivo vacío o largo, 422 {@code datos_invalidos}; pasar el límite de consultas, 429
+     *       {@code demasiadas_consultas} con {@code Retry-After}.</li>
      *   <li>Sin permiso: 401 si no hay token, 403 si el rol no alcanza.</li>
      *   <li>Un cuerpo que no es JSON: 400. Los errores del propio JAX-RS (ruta, método, formato) conservan su código,
      *       con un detalle fijo.</li>
@@ -92,6 +100,12 @@ public class MapeadorDeExcepciones implements ExceptionMapper<Exception> {
         }
         if (causa instanceof ClaveDeIdempotenciaReutilizadaException reutilizada) {
             return Problemas.de(TipoDeProblema.CLAVE_REUTILIZADA, reutilizada.getMessage(), instancia);
+        }
+        if (causa instanceof MotivoInvalidoException motivo) {
+            return Problemas.de(TipoDeProblema.DATOS_INVALIDOS, motivo.getMessage(), instancia);
+        }
+        if (causa instanceof DemasiadasConsultasException demasiadas) {
+            return Problemas.de(TipoDeProblema.DEMASIADAS_CONSULTAS, demasiadas.getMessage(), instancia);
         }
         if (causa instanceof ParametroInvalidoException parametro) {
             return Problemas.de(TipoDeProblema.PEDIDO_INVALIDO, parametro.getMessage(), instancia);
