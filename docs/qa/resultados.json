@@ -573,7 +573,7 @@
   "ia": {
     "herramientas": [
       [
-        "Claude Code (CLI) con Claude Opus 5.5, de Anthropic (19/11 al 27/11; en las etapas anteriores, los modelos Claude disponibles en cada momento)",
+        "Claude (Anthropic), con Claude Code (CLI) y Claude Opus 5.5; la usaron Máximo Bonarrico y Sergio Casanova (19/11 al 27/11; en las etapas anteriores, los modelos Claude disponibles en cada momento)",
         "Escribir y mantener las suites de punta a punta, las pruebas unitarias, el pipeline, los ADR y este documento; diagnosticar las fallas del pipeline; ejecutar las pruebas manuales CP-90 a CP-92 en el navegador (Claude in Chrome y Playwright), con capturas, para que un integrante las revise; implementar la orientación con IA y sus casos de la sección 8.3",
         "Pedido del equipo (resumido): que el servidor exija minutos múltiplos de 5, con su prueba; preparar los permisos del broker con una prueba de que un cliente sin permiso no puede mandar mensajes",
         "Las pruebas que fallan sin el arreglo y pasan con él: por ejemplo, prueba_permisos_broker falló en 10 verificaciones antes del script y pasó después",
@@ -581,12 +581,12 @@
         "Cada prueba se corrió contra la aplicación real, en una PC y en el pipeline; cada diagnóstico se confirmó con el log del servidor"
       ],
       [
-        "Otras herramientas de cada integrante",
-        "Se declaran en docs/qa/declaracion-ia-integrantes.md, con un commit de cada uno",
-        "Ver el archivo",
-        "Ver el archivo",
-        "Ver el archivo",
-        "Ver el archivo"
+        "ChatGPT (OpenAI), versión no registrada; la usó Agustín Bodas",
+        "Consultar información, aclarar conceptos y mejorar la redacción de algunos contenidos del trabajo",
+        "No se conservaron los textos: consultas sobre conceptos y pedidos de mejora de redacción",
+        "No registró casos puntuales",
+        "No registró casos puntuales",
+        "No registró casos puntuales"
       ]
     ],
     "errores": [

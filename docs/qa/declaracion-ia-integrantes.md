@@ -1,40 +1,24 @@
 # Declaración de uso de IA de cada integrante (criterio 8.1, eje E)
 
-La declaración de Claude Code ya está en el documento del QA (sección 7). Falta la de las otras herramientas que usó
-cada uno (ChatGPT, Copilot, Gemini u otra), aunque haya sido poco. Los criterios piden, **por herramienta**, lo que
-está abajo; un párrafo por campo alcanza. Si no usaste ninguna otra, escribilo así: también es una respuesta válida.
-
-Completala acá mismo y hacé un commit con tu usuario (o mandámela por chat y la paso yo). Después la paso al formato
-del documento.
-
----
+La declaración completa de Claude (Claude Code) está en el documento del QA, sección 7: herramienta y versión, para
+qué se usó, pedidos representativos, qué se aceptó, qué se corrigió y cómo se verificó, con los casos en que se
+equivocó. Acá queda lo que declaró cada integrante, incluidas otras herramientas (relevado el 27/11/2026).
 
 ## Agustín Bodas
 
-- **Herramienta y versión** (por ejemplo, «ChatGPT, GPT-5, plan gratuito»):
-- **Para qué la usaste** (qué tarea del proyecto):
-- **Un prompt representativo** (copiado tal cual o resumido):
-- **Qué aceptaste** de lo que respondió:
-- **Qué corregiste o descartaste**, y por qué:
-- **Cómo lo verificaste** (corriste la prueba, lo comparaste con la documentación, lo revisó otro integrante...):
-- **Algún error de la IA** que hayas detectado, si hubo:
+- **Herramienta:** ChatGPT (OpenAI). Versión: no registrada.
+- **Para qué la usó:** consultar información, aclarar conceptos y mejorar la redacción de algunos contenidos del
+  trabajo.
+- **Prompt representativo:** no se conservaron los textos; eran consultas sobre conceptos y pedidos de mejora de
+  redacción.
+- **Qué aceptó, qué corrigió y cómo lo verificó:** no registró casos puntuales.
 
 ## Máximo Bonarrico
 
-- **Herramienta y versión**:
-- **Para qué la usaste**:
-- **Un prompt representativo**:
-- **Qué aceptaste**:
-- **Qué corregiste o descartaste**, y por qué:
-- **Cómo lo verificaste**:
-- **Algún error de la IA** que hayas detectado, si hubo:
+- **Herramienta:** Claude (Anthropic), con Claude Code. Es el uso declarado en la sección 7 del documento del QA.
+- **Otras herramientas:** ninguna.
 
-## Sergio Casanova (además de Claude Code)
+## Sergio Casanova
 
-- **Herramienta y versión**:
-- **Para qué la usaste**:
-- **Un prompt representativo**:
-- **Qué aceptaste**:
-- **Qué corregiste o descartaste**, y por qué:
-- **Cómo lo verificaste**:
-- **Algún error de la IA** que hayas detectado, si hubo:
+- **Herramienta:** Claude (Anthropic), con Claude Code. Es el uso declarado en la sección 7 del documento del QA.
+- **Otras herramientas:** ninguna.
