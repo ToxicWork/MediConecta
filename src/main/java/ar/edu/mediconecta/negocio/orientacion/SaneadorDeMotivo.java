@@ -3,6 +3,7 @@ package ar.edu.mediconecta.negocio.orientacion;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -16,9 +17,12 @@ public final class SaneadorDeMotivo {
     /** Largo máximo del motivo: alcanza para describir una consulta y acota lo que se le manda al modelo. */
     public static final int LARGO_MAXIMO = 500;
 
-    private static final Pattern EMAIL = Pattern.compile("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+");
+    // Sin cuantificadores anidados ni clases que se superpongan: tiempo lineal sobre cualquier texto (sin ReDoS).
+    private static final Pattern EMAIL = Pattern.compile("[^\\s@,;:()<>]+@[^\\s@,;:()<>]+");
     private static final Pattern DNI = Pattern.compile("\\b\\d{1,2}\\.?\\d{3}\\.?\\d{3}\\b");
-    private static final Pattern TELEFONO = Pattern.compile("(\\+?\\d[\\d\\s-]{8,}\\d)");
+    /** Una tira de dígitos, espacios y guiones: es un teléfono si tiene diez dígitos o más (un DNI tiene ocho). */
+    private static final Pattern NUMEROS = Pattern.compile("\\+?\\d[\\d\\s-]*");
+    private static final int DIGITOS_DE_UN_TELEFONO = 10;
     private static final Pattern ESPACIOS = Pattern.compile("\\s+");
 
     private static final List<Pattern> EMERGENCIA = List.of(
@@ -45,7 +49,7 @@ public final class SaneadorDeMotivo {
             throw new MotivoInvalidoException("El motivo puede tener hasta " + LARGO_MAXIMO + " caracteres.");
         }
         String limpio = EMAIL.matcher(motivo).replaceAll("[email]");
-        limpio = TELEFONO.matcher(limpio).replaceAll("[teléfono]");
+        limpio = sinTelefonos(limpio);
         limpio = DNI.matcher(limpio).replaceAll("[documento]");
         limpio = limpio.replace('<', '‹').replace('>', '›');
         return ESPACIOS.matcher(limpio).replaceAll(" ").trim();
@@ -59,7 +63,25 @@ public final class SaneadorDeMotivo {
 
     /** Si el texto conserva algún dato personal (email, DNI o teléfono). */
     public static boolean tieneDatosPersonales(String texto) {
-        return EMAIL.matcher(texto).find() || TELEFONO.matcher(texto).find() || DNI.matcher(texto).find();
+        return EMAIL.matcher(texto).find() || !sinTelefonos(texto).equals(texto) || DNI.matcher(texto).find();
+    }
+
+    /** Reemplaza cada tira de diez dígitos o más (con espacios o guiones entre medio) por {@code [teléfono]}. */
+    static String sinTelefonos(String texto) {
+        Matcher numeros = NUMEROS.matcher(texto);
+        StringBuilder resultado = new StringBuilder();
+        while (numeros.find()) {
+            String hallado = numeros.group();
+            int fin = hallado.length();
+            while (fin > 0 && !Character.isDigit(hallado.charAt(fin - 1))) {
+                fin--; // los espacios o guiones del final no son parte del número
+            }
+            long digitos = hallado.chars().filter(Character::isDigit).count();
+            String reemplazo = digitos >= DIGITOS_DE_UN_TELEFONO ? "[teléfono]" + hallado.substring(fin) : hallado;
+            numeros.appendReplacement(resultado, Matcher.quoteReplacement(reemplazo));
+        }
+        numeros.appendTail(resultado);
+        return resultado.toString();
     }
 
     /** Minúsculas y sin tildes: para comparar especialidades y palabras clave sin depender de cómo se escribieron. */

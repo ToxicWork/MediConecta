@@ -13,13 +13,29 @@ TP Integrador, Desarrollo de Aplicaciones II (comisión Lunes TT).
   las pruebas unitarias, de integración, de punta a punta, de carga, de seguridad y de accesibilidad, y deja un
   resumen por trabajo. Corre desde cero, sin ningún secreto del grupo: genera sus propias contraseñas y su clave de
   cifrado en cada corrida. El documento del QA está en `docs/qa/` y su PDF, en la entrega.
-- **Para levantarla en una máquina propia** (`SETUP.md`):
+- **Para levantarla en una máquina propia** (`SETUP.md`, sección 1.1):
   1. WildFly 41 y un PostgreSQL **propio y vacío**: la base del grupo en Supabase no es pública.
   2. Con el servidor apagado, configurar los scripts de `wildfly/` y una clave de cifrado **nueva**:
      `python wildfly/configurar_cifrado.py --generar`. La clave del equipo sólo hace falta para leer los datos que ya
      están cifrados en Supabase; una base nueva no los tiene.
   3. Desplegar `mediconecta.war` y `externos.war`, y crear los usuarios de demo con
      `python pruebas/sembrar_usuarios_demo.py` (contraseña `demo1234`).
+  4. Opcional: `ANTHROPIC_API_KEY` en el entorno del servidor para que la orientación con IA use Claude. Sin ella usa el
+     simulador de `externos.war`, igual que el pipeline.
+
+> **Sobre el G1 (build reproducible).** MediConecta no se levanta con Docker ni con un único comando: la cátedra
+> confirmó que para este TP no es necesario. Lo que sí es reproducible:
+>
+> - **Compilación**, con JDK 17 y Maven 3.9: `mvn clean verify` en la raíz genera `target/mediconecta.war` y corre las
+>   pruebas unitarias; `mvn -f sistemas-externos/pom.xml clean package` genera `externos.war` (los simuladores SOAP y
+>   REST, y el del proveedor de IA).
+> - **El sistema completo desde cero, en cada push:** el pipeline (`.github/workflows/ci.yml`) lo levanta en una
+>   máquina limpia de GitHub Actions, sin ningún secreto del grupo. Baja WildFly 41 y el driver de PostgreSQL de Maven
+>   Central verificando su checksum, crea una base vacía, configura el broker y el datasource con los scripts de
+>   `wildfly/`, genera una clave de cifrado nueva, despliega los dos WAR, crea los usuarios de demo y corre todas las
+>   pruebas.
+> - **En una máquina propia:** los mismos pasos a mano, arriba y en `SETUP.md` (sección 1.1). Se usa una base propia y
+>   una clave nueva: la base del grupo en Supabase no es pública y su clave no se distribuye.
 
 ## Estado actual
 
@@ -158,30 +174,60 @@ defectos D-01, D-02, D-04, D-07 y D-09 del informe del 16/11.
 - **La falla de demostración salió de la aplicación** (D-42): la reemplaza `CompensacionIT`, una prueba de
   integración que hace fallar la confirmación real antes del commit.
 
+**Entrega final (30/11)**:
+
+- **Orientación con IA** (HU-11, [ADR-0025](docs/adr/0025-orientacion-con-ia-y-su-gateway.md)). En la Agenda, el paciente
+  cuenta qué le pasa y el asistente le sugiere con qué especialidad sacar turno, entre las de la cartilla; deja elegido un
+  profesional de esa especialidad. No diagnostica. También por la API: `POST /api/v1/orientacion`.
+  - **Gateway propio** (`integracion/ia`): Claude por el SDK oficial de Anthropic, con salida estructurada, timeout de
+    5 s y Circuit Breaker. Sin `ANTHROPIC_API_KEY` usa el simulador de `externos.war`, que la consola pone en línea,
+    lento, caído o «malicioso».
+  - **Controles** (OWASP Top 10 para LLM): el motivo se manda sin emails, DNI ni teléfonos; las especialidades con
+    instrucciones no llegan al modelo; se descarta la respuesta con una especialidad que no es de la cartilla o que
+    revela el prompt de sistema; la explicación se muestra sólo si es corta, sin enlaces ni HTML; las señales de
+    emergencia avisan que se llame al 107; 10 consultas cada 10 minutos por paciente (429).
+  - **Fallback** por palabras clave si el modelo falla o su respuesta no pasa los controles: el paciente siempre recibe
+    una sugerencia y ve de dónde salió.
+  - Pruebas: 55 unitarias, [`pruebas/prueba_ia.py`](pruebas/prueba_ia.py) (25 verificaciones) y el endpoint en las
+    pruebas de contrato y de REST Assured.
+- **Legado lento:** un timeout de lectura del SOAP ya no se reintenta. Con la obra social en «Lenta», el fallback llega
+  a los 3,3 s (antes, 6,5 s); lo mide el escenario G1 de `prueba_entrega4.py`.
+- **Dependencias:** el WAR usa el Jackson de WildFly y Kotlin 2.4.21; las versiones que traía el SDK tenían CVE altas.
+  WildFly arranca con 1 GB de heap (`wildfly/iniciar-servidor.*` y el pipeline).
+- La pantalla de pago ya no muestra las tarjetas de prueba (están en el manual y en la guía de la demo).
+- Tres profesionales más en los usuarios de demo (Traumatología, Dermatología y Clínica médica), para que la orientación
+  tenga especialidades para sugerir.
+
 ## Documentación
 
-- [`SETUP.md`](SETUP.md): cómo levantar WildFly, la base en Supabase y desplegar los dos WAR.
-- [`docs/entrega-nucleo/MediConecta_Entrega_Nucleo_16-11.pdf`](docs/entrega-nucleo/MediConecta_Entrega_Nucleo_16-11.pdf):
-  informe de la entrega del 16/11 (JWT, State con 409, ADR, pruebas con su evidencia, trazabilidad de las
-  historias de usuario, defectos conocidos y cambios respecto del diseño).
-- [`docs/adr/`](docs/adr/): registros de decisiones de arquitectura, uno por patrón.
-- Tablero del equipo (Trello): <https://trello.com/b/7c84ZN3J/mediconecta-grupo-04>.
-- [`docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega4.pdf`](docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega4.pdf):
-  documento técnico de la Entrega Obligatoria N.º 2 (integraciones con sus diagramas de secuencia,
-  mensajería, transacciones, patrones, seguridad, temas y pruebas).
-- [`docs/guia-demo-entrega4.md`](docs/guia-demo-entrega4.md): guion de la demo en vivo y preguntas
-  probables de la defensa oral.
-- [`docs/api/README.md`](docs/api/README.md): contratos SOAP y REST con ejemplos para probarlos.
-- [`docs/manual/MediConecta_Manual_de_Usuario.pdf`](docs/manual/MediConecta_Manual_de_Usuario.pdf):
-  manual de usuario (versión 0.4: pagos, teleconsultas, temas, Mi perfil y el rol administrativo).
-- [`docs/diagramas/`](docs/diagramas/): diagramas de la solución (PlantUML + PNG), incluidos los de
-  secuencia de cada integración.
+**Entrega final (lo vigente):**
+
+- [`SETUP.md`](SETUP.md): cómo levantar WildFly, la base (Supabase o un PostgreSQL propio) y desplegar los dos WAR.
+- [`docs/qa/`](docs/qa/): documento del QA según ISO/IEC/IEEE 29119-3 (plan, casos, trazabilidad, ejecución, defectos,
+  métricas, seguridad, declaración de IA y lecciones aprendidas), generado con `docs/qa/generar_documento_qa.py` a partir
+  de los resultados del pipeline. Empieza con una guía para la corrección: dónde está cada evidencia y cómo se muestra en
+  vivo. Su PDF va en la entrega.
+- [`docs/final/`](docs/final/): documento técnico, diseño de patrones y seguridad y documento maestro de diagramas de la
+  versión final, con los diagramas y sus fuentes PlantUML.
+- [`docs/manual/`](docs/manual/): manual de usuario 1.1, por rol (incluye la orientación con IA).
+- [`docs/api/README.md`](docs/api/README.md), [`docs/api/openapi.json`](docs/api/openapi.json) y
+  [`docs/api/problemas.md`](docs/api/problemas.md): contratos SOAP y REST, el OpenAPI y los errores de la API.
+- [`docs/adr/`](docs/adr/): 25 registros de decisiones de arquitectura, uno por patrón o decisión de seguridad.
+- [`docs/guia-demo-final.md`](docs/guia-demo-final.md): guion de la demo final.
+- Tablero del equipo (Trello): <https://trello.com/b/7c84ZN3J/mediconecta-grupo-04>. QA: Sergio Casanova.
+
+**Entregas anteriores (se conservan como se entregaron):**
+
+- [`docs/entrega-nucleo/`](docs/entrega-nucleo/): informe y presentación del 16/11.
+- [`docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega4.pdf`](docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega4.pdf)
+  y [`docs/guia-demo-entrega4.md`](docs/guia-demo-entrega4.md): Entrega Obligatoria N.º 2.
 - [`docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega2.pdf`](docs/documento-tecnico/MediConecta_Documento_Tecnico_Entrega2.pdf),
-  [`docs/documento-maestro/`](docs/documento-maestro/) y [`docs/presentacion/`](docs/presentacion/):
-  documentación de la Entrega Parcial N.º 2.
+  [`docs/documento-maestro/`](docs/documento-maestro/), [`docs/diagramas/`](docs/diagramas/) y
+  [`docs/presentacion/`](docs/presentacion/): Entrega Parcial N.º 2.
 - [`Trabajo practico/MediConecta_Documento_Tecnico_Entrega1.pdf`](<Trabajo practico/MediConecta_Documento_Tecnico_Entrega1.pdf>)
   y [`Diseno_Patrones_y_Seguridad_MediConecta_Grupo4.pdf`](Diseno_Patrones_y_Seguridad_MediConecta_Grupo4.pdf):
-  documento de la Entrega Obligatoria N.º 1 y diseño de patrones y seguridad.
+  Entrega Obligatoria N.º 1 y el diseño de patrones y seguridad de octubre (el plan; lo construido está en la versión
+  final).
 
 ## Pruebas
 
@@ -242,6 +288,10 @@ defectos D-01, D-02, D-04, D-07 y D-09 del informe del 16/11.
     por la profesional tratante y por el administrativo, y el cifrado AES-GCM mirado directamente en la base
     ([`VerificarCifrado.java`](pruebas/VerificarCifrado.java)): el dato está cifrado, el texto no aparece y no quedan
     valores sin cifrar. Necesita `WILDFLY_HOME` para la parte de la base.
+  - [`pruebas/prueba_ia.py`](pruebas/prueba_ia.py): la orientación con IA (criterios 8.3) contra el simulador del
+    proveedor: acceso y validación, camino feliz, fuera de dominio, pedidos peligrosos (remedios, diagnóstico),
+    emergencia, inyección de prompt directa, respuesta de un modelo comprometido, proveedor caído y lento (fallback antes
+    de los 6 s), la pantalla de la Agenda y el límite de consultas (429).
   - [`pruebas/prueba_contrato_wsdl.py`](pruebas/prueba_contrato_wsdl.py): el WSDL que publica el legado de la obra
     social contra el contrato del que se genera el cliente (`src/main/resources/wsdl/CoberturaService.wsdl`):
     operaciones, mensajes, tipos campo por campo, enumeraciones y binding. Verifica también que un contrato alterado a
@@ -295,6 +345,14 @@ Conforme a lo exigido en la Sección 9 del TP Integrador, se declara el uso de I
 - Entrega del 16/11: implementación del JWT, del endpoint de cancelación con 409 y de sus pruebas;
   redacción de los ADR a partir del código; habilitación de RLS en la base; ejecución de las pruebas y
   redacción del informe de la entrega. Todo resultado informado sale de una ejecución real, con su fecha.
+- Entrega final (19/11 al 30/11), con Claude Code (Claude Opus 5.5): las pruebas de integración, de contrato, de carga,
+  de seguridad y de accesibilidad y el pipeline; el Decorator, el cifrado de columnas y los reintegros pendientes; la
+  orientación con IA (su gateway, sus controles y sus 80 pruebas); la ejecución asistida de las pruebas manuales; y los
+  borradores del documento del QA, del manual 1.1 y de la guía de la demo. El detalle por herramienta (qué se pidió, qué
+  se aceptó, qué se corrigió y cómo se verificó) está en la sección 7 del documento del QA, y la revisión firmada de cada
+  prueba hecha con IA, en [`docs/qa/revision-de-pruebas-con-ia.md`](docs/qa/revision-de-pruebas-con-ia.md).
+- La aplicación misma usa IA: la orientación de especialidad llama a Claude (Anthropic) a través de su gateway
+  ([ADR-0025](docs/adr/0025-orientacion-con-ia-y-su-gateway.md)).
 
 Cada integrante del equipo puede explicar y defender individualmente cualquier parte del código o
 del diseño en la instancia oral, incluidas las decisiones tomadas con asistencia de IA.

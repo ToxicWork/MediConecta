@@ -20,6 +20,7 @@ error, en [`problemas.md`](problemas.md).
 | `GET /turnos/{id}` | PACIENTE o PROFESIONAL | `200` con cabecera `ETag` · **304** con `If-None-Match` y sin cambios · 404 si no existe **o es ajeno** |
 | `POST /turnos/{id}/cancelacion` | PACIENTE (sus turnos), PROFESIONAL (los de su agenda), ADMINISTRATIVO (cualquiera) | `200` con el turno cancelado y su ETag nueva · 404 si no existe o es ajeno · **409** si el estado no admite cancelarlo · **412** con un `If-Match` desactualizado · 422 si la `Idempotency-Key` ya se usó en otro pedido |
 | `DELETE /turnos` | — | 405: no se borran todos los turnos |
+| `POST /orientacion` `{motivo}` | PACIENTE | `200 {especialidad, explicacion, fuente, emergencia, avisos, detalle, profesionales}` · 401 · 403 para otros roles · 422 motivo vacío o de más de 500 caracteres · **429** pasadas 10 consultas en 10 minutos (`Retry-After`) |
 
 ### Autenticación
 
@@ -45,6 +46,24 @@ error, en [`problemas.md`](problemas.md).
 Todo error responde con `Content-Type: application/problem+json`, en formato Problem Details (RFC 9457), con un código
 estable en `error` y sin trazas ni nombres internos. La lista completa, con qué hacer en cada caso, está en
 [`problemas.md`](problemas.md).
+
+### Orientación con IA
+
+`POST /orientacion` sugiere con qué especialidad sacar turno, entre las de la cartilla
+([ADR-0025](../adr/0025-orientacion-con-ia-y-su-gateway.md)). No diagnostica.
+
+- `fuente`: `IA` si respondió el modelo y la respuesta pasó los controles; `REGLAS` si se usó el fallback por palabras
+  clave (el modelo no respondió en 5 s, el circuito está abierto o la respuesta se descartó). `detalle` dice por qué.
+- `especialidad` es siempre una de la cartilla, o `null` si no corresponde ninguna (por ejemplo, un pedido que no es
+  sobre la salud).
+- `avisos` lleva siempre que no es un diagnóstico y, si el motivo tiene señales de emergencia, que se llame al 107.
+- El motivo se manda al modelo sin emails, DNI ni teléfonos, y no se guarda ni se escribe en el log.
+
+```bash
+curl -k -X POST $API/orientacion -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json"   -d '{"motivo":"hace una semana que me duele la rodilla al caminar"}'
+# {"especialidad":"Traumatología","explicacion":"...","fuente":"IA","emergencia":false,
+#  "avisos":["Es una orientación para elegir especialista, no un diagnóstico."],"profesionales":[...]}
+```
 
 ### Concurrencia e idempotencia
 

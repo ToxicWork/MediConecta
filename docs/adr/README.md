@@ -33,6 +33,7 @@ La fecha es la de la entrega en la que se tomó la decisión. Los ADR se escribi
 | [ADR-0022](0022-cifrado-de-columnas-con-aes-gcm.md) | Cifrado de columnas con AES-GCM y la clave en el credential store de Elytron | Seguridad (cifrado en reposo) | 19/11/2026 |
 | [ADR-0023](0023-ficha-del-paciente-con-decorator.md) | Ficha del paciente con el Decorator PacienteEnmascarado | Decorator (GoF, CDI) | 19/11/2026 |
 | [ADR-0024](0024-reintegros-pendientes.md) | Reintegros pendientes, y la falla de demostración fuera de la aplicación | Compensación con reintentos | 19/11/2026 |
+| [ADR-0025](0025-orientacion-con-ia-y-su-gateway.md) | Orientación con IA a través de un gateway propio | Adapter/Gateway, Circuit Breaker, Fallback y límite por usuario (IA) | 27/11/2026 |
 
 Las rutas de código son relativas a `src/main/java/ar/edu/mediconecta/`. Las pruebas unitarias están en
 `src/test/java` y las de navegador en `pruebas/`.

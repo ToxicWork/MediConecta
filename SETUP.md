@@ -120,6 +120,26 @@ Si hace falta rehacer la instalación desde cero (otra máquina), seguir las sec
 3. No hace falta crear tablas a mano: `hibernate.hbm2ddl.auto=update` (`persistence.xml`) las genera
    al desplegar.
 
+## 1.1 Base PostgreSQL propia (para quien corrige)
+
+En lugar de Supabase, una base local y vacía. Es lo mismo que hace el pipeline en cada push. Probado el 27/11 en Windows
+con un PostgreSQL 16 en Docker y un WildFly 41 recién bajado.
+
+1. Crear el usuario y la base (en Windows, desde la consola de PostgreSQL):
+   `psql -U postgres -c "CREATE ROLE mediconecta LOGIN PASSWORD 'una-clave'" -c "CREATE DATABASE mediconecta OWNER mediconecta"`.
+   Con Docker alcanza con
+   `docker run -d --name mediconecta-pg -e POSTGRES_USER=mediconecta -e POSTGRES_PASSWORD=una-clave -e POSTGRES_DB=mediconecta -p 5433:5432 postgres:16`
+   (puerto 5433). En ese caso, levantar WildFly con
+   `JAVA_TOOL_OPTIONS=-Duser.timezone=America/Argentina/Buenos_Aires`: la imagen de PostgreSQL ya no reconoce el nombre
+   viejo `America/Buenos_Aires` que manda Java en Windows.
+2. En el paso 5 de la sección 2, poner en `configurar-datasource.local.cli` la URL
+   `jdbc:postgresql://localhost:5432/mediconecta` (o el puerto 5433 de Docker), el usuario `mediconecta` y esa clave.
+3. Las tablas las crea la aplicación al desplegar. No hace falta correr `sql/01` ni `sql/02`, que son para Supabase (el
+   pipeline tampoco los corre).
+4. Clave de cifrado nueva, con WildFly apagado: `python wildfly/configurar_cifrado.py --generar` (sección 2.4).
+5. Desplegar los dos WAR (sección 3) y crear los usuarios de demo con `python pruebas/sembrar_usuarios_demo.py`. Necesita
+   `MEDICONECTA_ADMIN_PASSWORD`, la contraseña inicial del administrador que se le dio al servidor (sección 0).
+
 ## 2. WildFly
 
 1. Descargar WildFly 31+ (soporta Jakarta EE 10 completo; probado con 41.0.1.Final) y descomprimir.
@@ -255,6 +275,24 @@ pasarla al equipo.
   del dato: hay que actualizar el código y configurar la clave a la vez.
 - Lo verifica `pruebas/prueba_datos_protegidos.py`, que también prueba la ficha del paciente (Decorator
   `PacienteEnmascarado`, [ADR-0023](docs/adr/0023-ficha-del-paciente-con-decorator.md)).
+
+## 2.5 Orientación con IA y memoria del servidor (entrega final)
+
+La orientación de especialidad ([ADR-0025](docs/adr/0025-orientacion-con-ia-y-su-gateway.md)) habla con Claude a través
+de su gateway:
+
+- **Con el modelo real:** definir `ANTHROPIC_API_KEY` en el entorno de la consola que levanta WildFly, antes de
+  `wildfly\iniciar-servidor.bat` (en cmd: `set ANTHROPIC_API_KEY=...`; en PowerShell: `$env:ANTHROPIC_API_KEY="..."`).
+  La clave es personal: nunca va al repositorio, al tablero ni a un archivo de la carpeta del proyecto. Al primer uso,
+  el log dice `Asistente de IA: modelo claude-opus-5-5 en la API de Anthropic`.
+- **Sin clave:** usa el simulador de `externos.war` (`/externos/api/ia/v1/messages`), igual que el pipeline. El log dice
+  `... en el simulador`. La consola de sistemas externos lo pone en línea, lento, caído o «malicioso» para mostrar el
+  fallback y los controles.
+- Propiedades opcionales: `-Dmediconecta.ia.modelo=...` y `-Dmediconecta.ia.url=...` (otra dirección del proveedor).
+- **Memoria:** el SDK de Anthropic suma unos 40 MB al WAR. `wildfly/iniciar-servidor.bat` y `.sh` levantan WildFly con
+  1 GB de heap (`JBOSS_JAVA_SIZING`). Si se usa otro arranque (por ejemplo, el «Run on Server» de Eclipse), subir el
+  heap a 1 GB en la configuración del servidor: con 512 MB, varios redespliegues seguidos terminan en
+  `OutOfMemoryError` (D-50).
 
 ## 3. Deploy
 
