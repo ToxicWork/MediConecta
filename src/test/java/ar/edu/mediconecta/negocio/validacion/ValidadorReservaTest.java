@@ -56,6 +56,21 @@ class ValidadorReservaTest {
         assertEquals(0, consultas.get(), "los eslabones siguientes no se ejecutan");
     }
 
+    /** Un horario que ya pasó, o que es justo ahora, no se reserva. Sin esta prueba, borrar HorarioFuturo dejaba la
+     *  suite en verde (mutación a mano del 28/11, D-56). */
+    @Test
+    void unHorarioQueYaPasoOQueEsAhoraSeRechaza() {
+        ValidadorReserva cadena = cadenaDeConfirmacion((p, f, e) -> false);
+        for (LocalDateTime horario : new LocalDateTime[] {AHORA.minusHours(1), AHORA}) {
+            Turno turno = Fixtures.turno(horario);
+            turno.reservar(Fixtures.paciente(7, "OSDE"), AHORA.plusMinutes(5));
+            SolicitudReserva solicitud = new SolicitudReserva(turno, 7L, AHORA);
+            ReservaInvalidaException error = assertThrows(ReservaInvalidaException.class,
+                    () -> cadena.validar(solicitud), "horario " + horario);
+            assertEquals("El horario del turno ya pasó.", error.getMessage());
+        }
+    }
+
     @Test
     void reglasIndividuales() {
         ValidadorReserva cadena = cadenaDeConfirmacion((p, f, e) -> false);

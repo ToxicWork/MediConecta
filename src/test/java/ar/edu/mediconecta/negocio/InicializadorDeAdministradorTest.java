@@ -33,6 +33,9 @@ class InicializadorDeAdministradorTest {
         Inyectar.en(inicializador, "usuarioFactory", new UsuarioFactory());
         Inyectar.en(inicializador, "passwordHash", hash);
         Inyectar.en(inicializador, "transaccion", transaccion);
+        // Sin variables de entorno: la prueba no depende de la máquina (con MEDICONECTA_ADMIN_PASSWORD definida, como
+        // pide el SETUP para sembrar los usuarios de demo, «sin contraseña» fallaba: D-54).
+        inicializador.entorno = variable -> null;
         when(hash.generate(any())).thenAnswer(i -> "pbkdf2:" + new String(i.<char[]>getArgument(0)));
     }
 
@@ -50,6 +53,19 @@ class InicializadorDeAdministradorTest {
         verify(usuarioDAO).guardar(argThat(u -> u instanceof Administrativo
                 && u.getEmail().equals(InicializadorDeAdministrador.EMAIL)
                 && u.getPassword().equals("pbkdf2:inicial-de-prueba") && u.isDebeCambiarPassword()));
+        verify(transaccion).commit();
+    }
+
+    /** Sin la propiedad de sistema, la contraseña sale de la variable de entorno (así la configura el pipeline). */
+    @Test
+    void conLaVariableDeEntornoSeCreaElAdministrador() throws Exception {
+        inicializador.entorno = variable -> InicializadorDeAdministrador.VARIABLE_CONTRASENA_INICIAL.equals(variable)
+                ? "inicial-del-entorno" : null;
+
+        inicializador.asegurarAdministrador();
+
+        verify(usuarioDAO).guardar(argThat(u -> u instanceof Administrativo
+                && u.getPassword().equals("pbkdf2:inicial-del-entorno") && u.isDebeCambiarPassword()));
         verify(transaccion).commit();
     }
 

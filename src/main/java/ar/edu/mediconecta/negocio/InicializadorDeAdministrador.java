@@ -19,6 +19,7 @@ import jakarta.security.enterprise.identitystore.Pbkdf2PasswordHash;
 import jakarta.transaction.Status;
 import jakarta.transaction.UserTransaction;
 
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -58,6 +59,12 @@ public class InicializadorDeAdministrador {
     @Resource
     private UserTransaction transaccion;
 
+    /**
+     * De dónde salen las variables de entorno. Las pruebas lo reemplazan para no depender de la máquina en que corren:
+     * con {@value #VARIABLE_CONTRASENA_INICIAL} definida, una prueba que espera «sin contraseña» fallaba (D-54).
+     */
+    UnaryOperator<String> entorno = System::getenv;
+
     @PostConstruct
     void asegurarAdministrador() {
         try {
@@ -77,7 +84,7 @@ public class InicializadorDeAdministrador {
         String inicial;
         try {
             inicial = contrasenaInicial(System.getProperty(PROPIEDAD_CONTRASENA_INICIAL),
-                    System.getenv(VARIABLE_CONTRASENA_INICIAL));
+                    entorno.apply(VARIABLE_CONTRASENA_INICIAL));
         } catch (IllegalStateException | DatosDeUsuarioInvalidosException sinContrasena) {
             LOG.warning("No se creó el administrador por defecto " + Enmascarador.email(EMAIL) + ": "
                     + sinContrasena.getMessage());
