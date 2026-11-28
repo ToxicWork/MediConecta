@@ -146,7 +146,7 @@ def como_se_muestra(ids):
 
 
 condiciones = [
-    ["G1 Build reproducible", "Sin Docker ni comando único: la cátedra confirmó que no se exigen, y el README lo aclara (sección «Para quien corrige»). El pipeline levanta el sistema completo desde cero en cada corrida (WildFly bajado con checksum, una base vacía, una clave de cifrado nueva), sin secretos del grupo. En una máquina propia: <span class=\"mono\">mvn clean verify</span> y los pasos de SETUP 1.1 (PostgreSQL propio y clave nueva), probados el 27/11 en Windows con un WildFly recién bajado"],
+    ["G1 Build reproducible", "Sin Docker ni comando único: la cátedra confirmó que no se exigen, y el README lo aclara (sección «Para quien corrige»). El pipeline levanta el sistema completo desde cero en cada corrida (WildFly bajado con checksum, una base vacía, una clave de cifrado nueva), sin secretos del grupo. En una máquina propia: los comandos en orden del README (PostgreSQL propio, WildFly 41 recién descomprimido y una clave nueva), probados el 28/11 desde un clon nuevo: el sistema completo quedó arriba en menos de 2 minutos con las dependencias ya bajadas (esa prueba encontró D-54 y D-55)"],
     ["G2 Tag de release", "Tag <span class=\"mono\">v1.0-final</span> en main, creado después de las firmas de la revisión de las pruebas hechas con IA y antes del turno del grupo (30/11, 15:45). Releases del repositorio"],
     ["G3 CI en verde sobre el tag", "Enlace de la corrida (sección Introducción); sección 4 de este documento"],
     ["G4 Plan, matriz, ejecución y defectos", "Este PDF: secciones 1 a 5"],
@@ -207,7 +207,7 @@ niveles = [
 ]
 entornos = [["Pipeline (evidencia de este informe)", "GitHub Actions, ubuntu-24.04: WildFly 41.0.0 (zip de Maven Central con checksum), PostgreSQL de la imagen, Google Chrome, Java 25, Python 3.12. Usuarios de demo creados por la propia aplicación; contraseñas al azar por corrida"],
             ["Desarrollo (Windows y macOS)", "WildFly 41 con standalone-full, base en Supabase (PostgreSQL) o en un PostgreSQL propio (SETUP 1.1), sistemas externos simulados (externos.war), incluido el proveedor de IA"],
-            ["Demostración en clase", "El entorno de desarrollo de un integrante con los datos de demo (SETUP.md), contra Supabase por los datos móviles de un celular, porque la red de la facultad bloquea Supabase (ya se hizo así en una entrega anterior). Alternativa si Supabase no responde: un PostgreSQL propio con una clave nueva (SETUP 1.1, probado el 27/11 en Windows con un WildFly recién bajado). La orientación con IA usa el simulador; con ANTHROPIC_API_KEY en el servidor, el modelo real"]]
+            ["Demostración en clase", "El entorno de desarrollo de un integrante con los datos de demo (SETUP.md), contra Supabase por los datos móviles de un celular, porque la red de la facultad bloquea Supabase (ya se hizo así en una entrega anterior). Alternativa si Supabase no responde: un PostgreSQL propio con una clave nueva (SETUP 1.1 y los comandos del README, probados el 28/11 desde un clon nuevo). La orientación con IA usa el simulador; con ANTHROPIC_API_KEY en el servidor, el modelo real"]]
 riesgos = [
     ["R-01", "Dos operaciones simultáneas sobre un turno (doble reserva, doble cancelación)", "Alta", "Alto", "CP-05, CP-20, CP-46, CP-92 (D-45)"],
     ["R-02", "Pérdida de mensajes si el broker o un suscriptor se cae", "Media", "Alto", "CP-14, CP-35, CP-23"],

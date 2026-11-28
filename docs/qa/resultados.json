@@ -1,20 +1,20 @@
 {
   "qa_responsable": "Sergio Casanova",
-  "fecha_documento": "27/11/2026",
-  "corrida": "46047713993",
-  "fecha_corrida": "27/11/2026",
-  "rama": "entrega-final",
-  "duracion_pipeline": "14,5 minutos de punta a punta; los trabajos corren en paralelo y el más largo (grupo 3 de punta a punta, 13,5 minutos) incluye 4,5 minutos de esperas por reintentos de descarga de Maven Central",
-  "estado_ramas": "Estado del código: la corrida es de la rama entrega-final (commit 8ea9712), que reúne lo de la rama cierre-final (entrega del 30/11) y lo que pedía la entrega final del 07/12, porque el grupo presenta las dos el 30/11: la orientación con IA (HU-11, ADR-0025), el legado lento sin reintento (D-49), las dependencias sin CVE (D-52), el Quality Gate en verde y la documentación final. Se integra a main antes de la presentación; el tag v1.0-final se crea en main después de las firmas de la revisión de las pruebas hechas con IA, y este documento se regenera con la corrida del tag.",
+  "fecha_documento": "28/11/2026",
+  "corrida": "46163635695",
+  "fecha_corrida": "28/11/2026",
+  "rama": "main",
+  "duracion_pipeline": "10,1 minutos de punta a punta; los trabajos corren en paralelo y el más largo (grupo 1 de punta a punta, 9,4 minutos) incluye la espera real de 5 minutos del turno en espera (prueba_hold_vence)",
+  "estado_ramas": "Estado del código: la corrida es de main (commit 657f93f, 28/11), con todo lo que se entrega: la orientación con IA (HU-11, ADR-0025), el legado lento sin reintento (D-49), las dependencias sin CVE (D-52), el Quality Gate en verde y los arreglos de D-54 a D-56. Los commits posteriores sólo cambian documentación (la declaración de IA y la firma de la parte 2 de la revisión de las pruebas hechas con IA): el código y las pruebas del tag v1.0-final son los de esta corrida.",
   "enlaces": {
     "repo": "https://github.com/ToxicWork/MediConecta",
-    "run": "https://github.com/ToxicWork/MediConecta/actions/runs/46047713993",
+    "run": "https://github.com/ToxicWork/MediConecta/actions/runs/46163635695",
     "tablero": "https://trello.com/b/7c84ZN3J/mediconecta-grupo-04",
     "sonar": "https://sonarcloud.io/project/overview?id=ToxicWork_MediConecta",
     "openapi": "https://github.com/ToxicWork/MediConecta/blob/main/docs/api/openapi.json"
   },
   "junit": {
-    "pruebas": 389,
+    "pruebas": 391,
     "clases": 60
   },
   "e2e": {
@@ -24,47 +24,47 @@
     "prueba_broker": {
       "ok": 9,
       "fallas": 0,
-      "tiempo": "34 s"
+      "tiempo": "26 s"
     },
     "prueba_hold_vence": {
       "ok": 8,
       "fallas": 0,
-      "tiempo": "366 s"
+      "tiempo": "364 s"
     },
     "prueba_e2e": {
       "ok": 13,
       "fallas": 0,
-      "tiempo": "10 s"
+      "tiempo": "9 s"
     },
     "prueba_entrega4": {
       "ok": 59,
       "fallas": 0,
-      "tiempo": "29 s"
+      "tiempo": "21 s"
     },
     "prueba_responsive": {
       "ok": 57,
       "fallas": 0,
-      "tiempo": "48 s"
+      "tiempo": "42 s"
     },
     "prueba_permisos_broker": {
       "ok": 15,
       "fallas": 0,
-      "tiempo": "17 s"
+      "tiempo": "15 s"
     },
     "prueba_cancelacion": {
       "ok": 60,
       "fallas": 0,
-      "tiempo": "299 s"
+      "tiempo": "212 s"
     },
     "prueba_seguridad": {
       "ok": 70,
       "fallas": 0,
-      "tiempo": "91 s"
+      "tiempo": "93 s"
     },
     "prueba_defectos": {
       "ok": 64,
       "fallas": 0,
-      "tiempo": "85 s"
+      "tiempo": "88 s"
     },
     "prueba_inyeccion": {
       "ok": 24,
@@ -74,29 +74,29 @@
     "prueba_contrato_api": {
       "ok": 45,
       "fallas": 0,
-      "tiempo": "10 s"
+      "tiempo": "8 s"
     },
     "prueba_monitor": {
       "ok": 14,
       "fallas": 0,
-      "tiempo": "22 s"
+      "tiempo": "20 s"
     },
     "prueba_accesibilidad": {
       "ok": 57,
       "fallas": 0,
-      "tiempo": "56 s"
+      "tiempo": "55 s"
     },
     "demo_api_jwt_409": {
       "texto": "Pasó (guion de demostración, sin verificaciones contadas)"
     },
     "junit": {
-      "texto": "Pasó (389 de 389)"
+      "texto": "Pasó (391 de 391)"
     },
     "pit": {
       "texto": "Pasó (78,8 %; umbral 60 %)"
     },
     "k6": {
-      "texto": "Pasó (p95 de 9,9 a 12,5 ms; 0 % de errores)"
+      "texto": "Pasó (p95 de 8,7 a 12,4 ms; 0 % de errores)"
     },
     "gitleaks": {
       "texto": "Pasó (sin hallazgos)"
@@ -135,14 +135,14 @@
     "prueba_ia": {
       "ok": 22,
       "fallas": 0,
-      "tiempo": "8 s"
+      "tiempo": "9 s"
     }
   },
   "niveles": [
     {
       "nivel": "Unitario",
-      "ejecutados": 389,
-      "pasados": 389,
+      "ejecutados": 391,
+      "pasados": 391,
       "fallados": 0,
       "bloqueados": 0,
       "detalle": "60 clases de JUnit 5; tres corridas idénticas"
@@ -199,13 +199,13 @@
   "metricas": [
     [
       "Cobertura de líneas, negocio y dominio (JaCoCo)",
-      "91,8 % (1601 de 1744)",
+      "91,9 % (1603 de 1745)",
       "80 %",
       "Sí"
     ],
     [
       "Cobertura de ramas, negocio y dominio (JaCoCo)",
-      "86,6 % (512 de 591)",
+      "86,8 % (513 de 591)",
       "70 %",
       "Sí"
     ],
@@ -216,8 +216,8 @@
       "Sí"
     ],
     [
-      "Quality Gate de SonarCloud (rama entrega-final)",
-      "Aprobado (código nuevo: 96,1 % de cobertura, 0 % de duplicación)",
+      "Quality Gate de SonarCloud (main)",
+      "Aprobado (análisis del 28/11 sobre main)",
       "Aprobado",
       "Sí"
     ],
@@ -247,7 +247,7 @@
     ],
     [
       "Tiempo del pipeline",
-      "14,5 minutos",
+      "10,1 minutos",
       "15 minutos o menos",
       "Sí"
     ],
@@ -259,7 +259,7 @@
     ],
     [
       "Carga: p95 por endpoint (k6)",
-      "9,9 / 12,5 / 10,5 ms",
+      "8,7 / 12,4 / 9,9 ms",
       "menos de 500 ms",
       "Sí"
     ],
@@ -311,25 +311,25 @@
       [
         "GET /profesionales/{id}/disponibilidad",
         "5000",
-        "3,1 ms",
-        "9,9 ms",
-        "57,1 ms",
+        "3,2 ms",
+        "8,7 ms",
+        "22,2 ms",
         "0,00 %"
       ],
       [
         "GET /turnos",
         "5000",
-        "4,2 ms",
-        "12,5 ms",
-        "24,9 ms",
+        "4,9 ms",
+        "12,4 ms",
+        "21,2 ms",
         "0,00 %"
       ],
       [
         "GET /turnos/{id}",
         "5000",
-        "3,8 ms",
-        "10,5 ms",
-        "20,4 ms",
+        "4,1 ms",
+        "9,9 ms",
+        "13,9 ms",
         "0,00 %"
       ]
     ],
@@ -573,7 +573,7 @@
   "ia": {
     "herramientas": [
       [
-        "Claude (Anthropic), con Claude Code (CLI) y Claude Opus 5.5; la usaron Máximo Bonarrico y Sergio Casanova (19/11 al 27/11; en las etapas anteriores, los modelos Claude disponibles en cada momento)",
+        "Claude (Anthropic), con Claude Code (CLI) y Claude Opus 5.5; la usaron Máximo Bonarrico y Sergio Casanova (19/11 al 28/11; en las etapas anteriores, los modelos Claude disponibles en cada momento)",
         "Escribir y mantener las suites de punta a punta, las pruebas unitarias, el pipeline, los ADR y este documento; diagnosticar las fallas del pipeline; ejecutar las pruebas manuales CP-90 a CP-92 en el navegador (Claude in Chrome y Playwright), con capturas, para que un integrante las revise; implementar la orientación con IA y sus casos de la sección 8.3",
         "Pedido del equipo (resumido): que el servidor exija minutos múltiplos de 5, con su prueba; preparar los permisos del broker con una prueba de que un cliente sin permiso no puede mandar mensajes",
         "Las pruebas que fallan sin el arreglo y pasan con él: por ejemplo, prueba_permisos_broker falló en 10 verificaciones antes del script y pasó después",
