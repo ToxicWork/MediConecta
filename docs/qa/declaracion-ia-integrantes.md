@@ -2,16 +2,20 @@
 
 La declaración completa de Claude (Claude Code) está en el documento del QA, sección 7: herramienta y versión, para
 qué se usó, pedidos representativos, qué se aceptó, qué se corrigió y cómo se verificó, con los casos en que se
-equivocó. Acá queda lo que declaró cada integrante, incluidas otras herramientas (relevado el 27/11/2026).
+equivocó. Acá queda lo que declaró cada integrante, incluidas otras herramientas (relevado el 27/11/2026; la de Agustín, completada por él el 28/11).
 
 ## Agustín Bodas
 
-- **Herramienta:** ChatGPT (OpenAI). Versión: no registrada.
-- **Para qué la usó:** consultar información, aclarar conceptos y mejorar la redacción de algunos contenidos del
-  trabajo.
-- **Prompt representativo:** no se conservaron los textos; eran consultas sobre conceptos y pedidos de mejora de
-  redacción.
-- **Qué aceptó, qué corrigió y cómo lo verificó:** no registró casos puntuales.
+- **Herramienta:** ChatGPT (OpenAI), GPT-6, versión gratuita.
+- **Para qué la usó:** aclarar conceptos del trabajo práctico y mejorar la redacción de algunas respuestas. **No la usó
+  para generar ni para revisar pruebas.**
+- **Prompt representativo:** «Explicame los conceptos principales del trabajo práctico y ayudame a mejorar la redacción
+  de algunas respuestas para que sean más claras y precisas».
+- **Qué aceptó:** las explicaciones de conceptos, algunas sugerencias de redacción y la organización de las respuestas.
+- **Qué corrigió o descartó:** modificó explicaciones que no coincidían del todo con lo visto en clase y ajustó
+  respuestas para que siguieran el material de la cátedra.
+- **Cómo lo verificó:** contrastando las respuestas con el material de estudio y con lo trabajado en clase, y revisando
+  el código.
 
 ## Máximo Bonarrico
 
