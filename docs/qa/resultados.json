@@ -5,7 +5,7 @@
   "fecha_corrida": "28/11/2026",
   "rama": "main",
   "duracion_pipeline": "10,1 minutos de punta a punta; los trabajos corren en paralelo y el más largo (grupo 1 de punta a punta, 9,4 minutos) incluye la espera real de 5 minutos del turno en espera (prueba_hold_vence)",
-  "estado_ramas": "Estado del código: la corrida es de main (commit 657f93f, 28/11), con todo lo que se entrega: la orientación con IA (HU-11, ADR-0025), el legado lento sin reintento (D-49), las dependencias sin CVE (D-52), el Quality Gate en verde y los arreglos de D-54 a D-56. Los commits posteriores sólo cambian documentación (la declaración de IA y la firma de la parte 2 de la revisión de las pruebas hechas con IA): el código y las pruebas del tag v1.0-final son los de esta corrida.",
+  "estado_ramas": "Estado del código: la corrida es de main (commit 657f93f, 28/11), con todo lo que se entrega: la orientación con IA (HU-11, ADR-0025), el legado lento sin reintento (D-49), las dependencias sin CVE (D-52), el Quality Gate en verde y los arreglos de D-54 a D-56. Los commits posteriores no cambian el código de la aplicación ni las pruebas: documentación (la declaración de IA, estos documentos y la firma de la parte 2 de la revisión de las pruebas hechas con IA) y la sintaxis de las condiciones del script que corre las suites en el pipeline (SonarCloud S7688). El código y las pruebas del tag v1.0-final son los de esta corrida.",
   "enlaces": {
     "repo": "https://github.com/ToxicWork/MediConecta",
     "run": "https://github.com/ToxicWork/MediConecta/actions/runs/46163635695",
