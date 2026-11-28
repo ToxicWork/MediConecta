@@ -36,16 +36,16 @@ Ese commit es la firma: queda en el historial quién revisó qué y cuándo.
 
 ## Parte 2 — API, seguridad, integración e IA (integrante: Sergio Casanova)
 
-- [ ] `src/test/java/.../api/`, `.../seguridad/`, `.../integracion/`, `.../mensajeria/`, `.../notificaciones/` y
+- [x] `src/test/java/.../api/`, `.../seguridad/`, `.../integracion/`, `.../mensajeria/`, `.../notificaciones/` y
       `.../web/` (23 clases): JWT, revocación, cifrado AES-GCM, PBKDF2, mapeo de errores, Circuit Breaker,
       timeout del legado sin reintento (`RespuestaDemoradaTest`), prompt de la IA, eventos sin datos clínicos,
       sesión vencida y conversación de turnos.
-- [ ] Orientación con IA (HU-11): `negocio/orientacion/` (4 clases: `OrientadorTest`, `SaneadorDeMotivoTest`,
+- [x] Orientación con IA (HU-11): `negocio/orientacion/` (4 clases: `OrientadorTest`, `SaneadorDeMotivoTest`,
       `OrientacionPorReglasTest` y `LimiteDeConsultasTest`) y `negocio/ServicioDeOrientacionTest`; de punta a punta,
       `pruebas/prueba_ia.py` (inyección de prompt, modelo comprometido, proveedor caído o lento, límite).
-- [ ] `src/it/java/` (4 clases): `RepositoriosIT`, `ConsumidoresDeMensajesIT`, `CompensacionIT` y
+- [x] `src/it/java/` (4 clases): `RepositoriosIT`, `ConsumidoresDeMensajesIT`, `CompensacionIT` y
       `ApiRestAssuredIT`.
-- [ ] `pruebas/prueba_contrato_api.py`, `prueba_contrato_wsdl.py`, `prueba_seguridad.py`, `prueba_inyeccion.py`,
+- [x] `pruebas/prueba_contrato_api.py`, `prueba_contrato_wsdl.py`, `prueba_seguridad.py`, `prueba_inyeccion.py`,
       `prueba_permisos_broker.py` y `prueba_datos_protegidos.py`.
 
 ## Parte 3 — Punta a punta, no funcionales y manuales (integrante: Agustín Bodas)
