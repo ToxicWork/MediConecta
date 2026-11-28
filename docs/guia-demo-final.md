@@ -65,8 +65,8 @@ Con la corrida de GitHub Actions abierta:
 - **13 trabajos en paralelo, unos 10 minutos:** unitarias con cobertura (JaCoCo) y mutación (PIT), estabilidad,
   SonarCloud, gitleaks, Trivy, OWASP Dependency-Check, las suites de punta a punta con WildFly, PostgreSQL y Chrome
   reales, integración con Arquillian y REST Assured, carga con k6, ZAP y accesibilidad con axe.
-- **Pirámide:** 388 unitarias → 15 de integración (base y broker reales, sin mocks) → 14 suites de punta a punta
-  con 465 verificaciones → no funcionales.
+- **Pirámide:** 391 unitarias → 15 de integración (base y broker reales, sin mocks) → 16 suites de punta a punta
+  con 495 verificaciones → no funcionales.
 - **Contratos:** la API contra su OpenAPI y con REST Assured (éxito y error por endpoint), y el WSDL del legado
   contra el contrato del cliente.
 

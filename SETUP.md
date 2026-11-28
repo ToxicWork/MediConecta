@@ -129,9 +129,10 @@ con un PostgreSQL 16 en Docker y un WildFly 41 recién bajado.
    `psql -U postgres -c "CREATE ROLE mediconecta LOGIN PASSWORD 'una-clave'" -c "CREATE DATABASE mediconecta OWNER mediconecta"`.
    Con Docker alcanza con
    `docker run -d --name mediconecta-pg -e POSTGRES_USER=mediconecta -e POSTGRES_PASSWORD=una-clave -e POSTGRES_DB=mediconecta -p 5433:5432 postgres:16`
-   (puerto 5433). En ese caso, levantar WildFly con
-   `JAVA_TOOL_OPTIONS=-Duser.timezone=America/Argentina/Buenos_Aires`: la imagen de PostgreSQL ya no reconoce el nombre
-   viejo `America/Buenos_Aires` que manda Java en Windows.
+   (puerto 5433). En ese caso, definir `JAVA_TOOL_OPTIONS=-Duser.timezone=America/Argentina/Buenos_Aires` en la consola
+   que levanta WildFly **y en la que corre las pruebas de `pruebas/`** (`prueba_datos_protegidos` y `prueba_defectos` se
+   conectan a la base con un programa Java propio): la imagen de PostgreSQL ya no reconoce el nombre viejo
+   `America/Buenos_Aires` que manda Java en Windows.
 2. En el paso 5 de la sección 2, poner en `configurar-datasource.local.cli` la URL
    `jdbc:postgresql://localhost:5432/mediconecta` (o el puerto 5433 de Docker), el usuario `mediconecta` y esa clave.
 3. Las tablas las crea la aplicación al desplegar. No hace falta correr `sql/01` ni `sql/02`, que son para Supabase (el

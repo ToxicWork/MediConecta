@@ -23,6 +23,44 @@ TP Integrador, Desarrollo de Aplicaciones II (comisión Lunes TT).
   4. Opcional: `ANTHROPIC_API_KEY` en el entorno del servidor para que la orientación con IA use Claude. Sin ella usa el
      simulador de `externos.war`, igual que el pipeline.
 
+  Los mismos pasos como comandos, en orden (bash; en Windows, Git Bash con `jboss-cli.bat`). Probados el 28/11 desde un
+  clon nuevo, con WildFly 41.0.0 recién descomprimido y PostgreSQL 16 vacío: el sistema completo quedó arriba en menos
+  de 2 minutos con las dependencias ya bajadas. Requisitos: JDK 17, Maven 3.9, Python 3 con `pip install playwright`,
+  Google Chrome y Docker (o un PostgreSQL propio).
+
+  ```bash
+  # 1. Base vacía y WildFly 41 (de wildfly.org) con el driver de PostgreSQL
+  docker run -d --name mediconecta-pg -e POSTGRES_USER=mediconecta -e POSTGRES_PASSWORD=una-clave \
+    -e POSTGRES_DB=mediconecta -p 5433:5432 postgres:16
+  export WILDFLY_HOME=/ruta/a/wildfly-41.0.0.Final
+  mvn -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy -Dartifact=org.postgresql:postgresql:42.7.13 \
+    -DoutputDirectory="$WILDFLY_HOME/modules/org/postgresql/main"
+  mv "$WILDFLY_HOME"/modules/org/postgresql/main/postgresql-42.7.13.jar "$WILDFLY_HOME/modules/org/postgresql/main/postgresql.jar"
+  cat > "$WILDFLY_HOME/modules/org/postgresql/main/module.xml" <<'XML'
+  <module xmlns="urn:jboss:module:1.9" name="org.postgresql">
+      <resources><resource-root path="postgresql.jar"/></resources>
+      <dependencies><module name="java.sql"/><module name="java.naming"/><module name="java.management"/>
+          <module name="java.security.jgss"/><module name="jakarta.transaction.api"/></dependencies>
+  </module>
+  XML
+  # 2. Configuración, con el servidor apagado: broker, permisos, datasource y una clave de cifrado nueva
+  "$WILDFLY_HOME/bin/jboss-cli.sh" --file=wildfly/configurar-mensajeria.cli
+  "$WILDFLY_HOME/bin/jboss-cli.sh" --file=wildfly/configurar-permisos-broker.cli
+  "$WILDFLY_HOME/bin/jboss-cli.sh" --commands="embed-server --server-config=standalone-full.xml,data-source add --name=mediconectaDS --jndi-name=java:/mediconectaDS --driver-name=postgresql --connection-url=jdbc:postgresql://localhost:5433/mediconecta --user-name=mediconecta --password=una-clave --enabled=true --jta=true --use-ccm=true,stop-embedded-server"
+  python wildfly/configurar_cifrado.py --generar
+  # 3. Compilar (corre las pruebas unitarias) y desplegar
+  mvn clean verify && mvn -f sistemas-externos/pom.xml clean package
+  cp target/mediconecta.war sistemas-externos/target/externos.war "$WILDFLY_HOME/standalone/deployments/"
+  # 4. Levantar y crear los usuarios de demo (contraseña demo1234). En Windows con PostgreSQL en Docker, además:
+  #    export JAVA_TOOL_OPTIONS=-Duser.timezone=America/Argentina/Buenos_Aires   (en esta consola y en la de las pruebas)
+  export MEDICONECTA_ADMIN_PASSWORD=admin-inicial   # la inicial del administrador; se cambia al primer ingreso
+  wildfly/iniciar-servidor.sh &        # usa JAVA_HOME (JDK 17); en Windows: wildfly\iniciar-servidor.bat en otra consola
+  python pruebas/sembrar_usuarios_demo.py
+  ```
+
+  Queda en <https://localhost:8443/mediconecta/> (certificado autofirmado) y la consola de los sistemas externos en
+  <http://localhost:8080/externos/>.
+
 > **Sobre el G1 (build reproducible).** MediConecta no se levanta con Docker ni con un único comando: la cátedra
 > confirmó que para este TP no es necesario. Lo que sí es reproducible:
 >

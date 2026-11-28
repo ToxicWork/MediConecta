@@ -518,7 +518,10 @@ with sync_playwright() as p:
         driver, credenciales = datasource
         otra = subprocess.Popen(["java", "-cp", driver, BLOQUEO, str(turno), "3000"], env={**os.environ, **credenciales},
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        retenido = otra.stdout.readline().strip() == "bloqueado 1"
+        primera = otra.stdout.readline()
+        while primera.startswith("Picked up "):  # la JVM avisa JAVA_TOOL_OPTIONS (PostgreSQL en Docker, SETUP 1.1): D-55
+            primera = otra.stdout.readline()
+        retenido = primera.strip() == "bloqueado 1"
         inicio = time.time()
         estado, cuerpo = api("turnos/%d/cancelacion" % turno, "POST", token=token_paciente)
         demora = time.time() - inicio

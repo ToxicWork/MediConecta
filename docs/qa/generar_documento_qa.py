@@ -150,7 +150,7 @@ condiciones = [
     ["G2 Tag de release", "Tag <span class=\"mono\">v1.0-final</span> en main, creado después de las firmas de la revisión de las pruebas hechas con IA y antes del turno del grupo (30/11, 15:45). Releases del repositorio"],
     ["G3 CI en verde sobre el tag", "Enlace de la corrida (sección Introducción); sección 4 de este documento"],
     ["G4 Plan, matriz, ejecución y defectos", "Este PDF: secciones 1 a 5"],
-    ["G5 Tablero actualizado", "Trello: QA responsable Sergio Casanova; cada caso (CP-01 a CP-101) y cada defecto (D-01 a D-53) con estado, HU y responsable"],
+    ["G5 Tablero actualizado", "Trello: QA responsable Sergio Casanova; cada caso (CP-01 a CP-101) y cada defecto (D-01 a D-56) con estado, HU y responsable"],
     ["G6 Sin secretos en el historial", "Trabajo «Secretos en todo el historial (gitleaks)» de la corrida; CP-81"],
     ["G7 Demo en vivo", "En clase, sobre la máquina del grupo (docs/guia-demo-final.md): flujo de reserva, pago, aviso, historia clínica y cancelación"],
     ["G8 Declaración de IA", "Sección 7"],
@@ -299,7 +299,8 @@ charters = [["Datos inválidos", "Fechas, importes, emails y tarjetas fuera de f
 partes.append('<section class="salto"><h1 id="casos">3. Especificación de casos</h1>' +
     p("%d casos: %d positivos, %d negativos y %d de borde. Los negativos y de borde son el %.0f %% (mínimo pedido: 40 %%). %d están "
       "automatizados y corren en el pipeline; %d son manuales. Cada caso agrupa las verificaciones de un escenario de la suite indicada; "
-      "los identificadores son estables y se usan en el tablero." % (len(CASOS), tipos["Positivo"], tipos["Negativo"], tipos["Borde"], pct_negativos,
+      "los identificadores son estables y se usan en el tablero. El número CP-25 no se usó: es un salto de la numeración desde "
+      "que se cargaron los casos, no un caso borrado." % (len(CASOS), tipos["Positivo"], tipos["Negativo"], tipos["Borde"], pct_negativos,
                                                                    automatizados, len(CASOS) - automatizados)) +
     T("Especificación de casos de prueba", ["Id", "Caso y HU", "Precondición", "Datos", "Pasos", "Resultado esperado", "Tipo, prioridad y nivel", "Automatizado"],
       filas_casos, ["5%", "13%", "13%", "11%", "15%", "21%", "9%", None]) +
