@@ -1,6 +1,6 @@
 # ADR-0013: Transactional Client y transacción compensatoria en la confirmación
 
-- **Estado:** aceptado
+- **Estado:** aceptado; actualizado por [ADR-0024](0024-reintegros-pendientes.md) (reintegros pendientes)
 - **Fecha:** 09/11/2026
 - **Patrón:** Transactional Client + compensación
 
